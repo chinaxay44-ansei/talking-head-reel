@@ -12,7 +12,7 @@
 
 ## Claude Code / 其他agent
 
-解压到独立目录，放入该工具支持的个人skills目录（若有），或直接指示agent读取解压后的SKILL.md并按其流程执行。不假设Claude具备内置生图；可用本包RunningHub客户端。命令中的`<skill>`是本文件父目录，不是原作者C盘路径。
+Claude Code 放入个人skills目录 `~/.claude/skills/talking-head-reel`（Windows 为 `%USERPROFILE%/.claude/skills/talking-head-reel`），新开对话后自动识别；其他agent放入其支持的skills目录，或直接指示agent读取SKILL.md并按其流程执行。不假设Claude具备内置生图；可用本包RunningHub客户端。命令中的`<skill>`是本文件父目录，不是原作者C盘路径。
 
 一次环境准备：Python3.10+、Node20.19+（starter engines还支持22.13+/24+）、npm、FFmpeg/ffprobe；`python -m pip install -r <skill>/scripts/requirements.txt`。准备工程后在项目里`npm ci`安装锁定版本。首次Remotion导出需要下载其匹配浏览器，缓存/渲染临时文件选工作盘。
 
@@ -22,6 +22,7 @@
 
 - SKILL.md、styles及references：通用流程、风格目录、突破边界视觉规格、双语交付、API恢复和实测边界。
 - assets/starter：可运行Remotion模板、完整阿语字体及本次透明3D示例图。
+- assets/premium-finance 与 styles/premium-finance：高级财经风Remotion模板、参考截图、中文字体、信息卡配图与演示案例。
 - assets/case-study：原成片源码快照与素材选择记录，完整口播/实拍未附。
 - scripts：视频音频提取、Groq/Deepgram字幕识别、项目准备、字体/输入检查、审查、素材获取、字幕导入、RunningHub恢复客户端。
 - tests：无需Key/付费服务的单元测试。
