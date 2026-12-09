@@ -1,0 +1,82 @@
+[
+  {
+    "file": "cash.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630598504079362",
+    "prompt": "A neat fanned stack of crisp generic banknotes with a few gold coins. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "6fe9f83a9df8509dde454c44dee3af7d12b40439cb09d9f60a7750fd2255cb04",
+    "sha256": "3c21b50536b9361d2ceafe602c2a3bd820142f9bfc7ce4974463d2ec6033bc56",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  },
+  {
+    "file": "shopping.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630600127275009",
+    "prompt": "Three elegant luxury shopping bags with ribbon handles and a small gift box. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "4228e26cc1eb03b49e8461c3e57827e53e48436ca7b1d8bb82d2bd08c8962f40",
+    "sha256": "df2627b581a70ddcfbe8a4ccb2a30684fc2a0977b0d0c4df59eb4e1152ed5693",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  },
+  {
+    "file": "house.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630598841327618",
+    "prompt": "A small glossy architectural model of a modern house beside a set of brass house keys. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "bcfb51aeba426b77a7a15a67f72e0dcf47935245d9539130c83024d2c4e413b6",
+    "sha256": "35c087ce0ba842f8725b5d9bcd437a06acc96efa7fc7bd3c78f105eff5f60690",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  },
+  {
+    "file": "debt.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630598566993922",
+    "prompt": "A dark credit card wrapped by a heavy iron chain with a small padlock. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "94b87292335d213cc5a45f11c71b06fa03ece26869c47a89780842abc3846c7e",
+    "sha256": "f48ecc3e414f6be65422ce62253bddb4618cf611607bab8ffb4527dc0c381adf",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  },
+  {
+    "file": "vault.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630599368105985",
+    "prompt": "A heavy round steel bank vault door slightly open with warm golden light glowing from inside. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "f25d2a357621cd24ddd0b74acbeddb3b1627ab56e81ba0355e23c1d258e55617",
+    "sha256": "570e9ca7c2e58cccdb74123c6ea4d1e059383be8e26c85e3d2fd3d9eb936c385",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  },
+  {
+    "file": "growth.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630597905997825",
+    "prompt": "Five stacks of gold coins increasing in height from left to right with a small green sprout growing from the tallest stack. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "98ba2e07025284b51077c5e83860f8cad85fd8ceac8ffbd429a35f254e456c8d",
+    "sha256": "432bba1d26dd6e3788e244da6484efcd0470309ab0eb6e6725af5d3a3a8eed25",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  },
+  {
+    "file": "question.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630600050032642",
+    "prompt": "A large glossy chrome three dimensional question mark sculpture. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "8f04f8fa0ca3645ecb777f93a8786ee3382beab183b3b7dd9721f4364a00ada7",
+    "sha256": "eafd99e53efea3359df83f24ab7e7fe3dc64912c4a1f1d35860950eba026e8df",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  },
+  {
+    "file": "ledger.jpg",
+    "provider": "RunningHub rhart-image-g-2 text-to-image",
+    "taskId": "2130630599113957377",
+    "prompt": "A premium dark leather notebook opened to a blank ledger page with a gold fountain pen and a calculator. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light and soft cool blue fill, subtle reflections, shallow depth of field, rich metallic detail, subject placed in the right two thirds of the frame, empty black space on the left, no text, no letters, no logos, no watermark, photorealistic, 8k.",
+    "originalSha256": "b1e7904eb338d512b9e5334973a487f4a8be155ff10849ed605d8ac7a5c9bb13",
+    "sha256": "def5a82e5ba012c2f8df5eaefcc7716cd6501e45c8140b056f4d437670633fa7",
+    "cost": "0.015 (thirdPartyConsumeMoney as returned)",
+    "note": "resized 1254->900 JPEG q90"
+  }
+]

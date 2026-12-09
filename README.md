@@ -7,6 +7,7 @@
 ## 支持的风格
 
 - **突破边界**：暖白纸面、钴蓝文字、朱红划线与动态撕边。
+- **高级财经风**：对标知识类财经解说的深色电影感包装——银色金属标题+英文副题、发光信息卡、传导链、面积图/柱状图、实拍横条，人物在全屏/圆窗/发光卡之间切换。
 
 风格目录见 [styles/index.md](styles/index.md)。新的风格可以在确认视觉规则与模板后加入目录；不要把现有风格的视觉要求应用到所有风格。
 
@@ -43,4 +44,4 @@ $env:DEEPGRAM_API_KEY = '你的 Deepgram API Key'
 python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-已验证的环境及范围见 [验证记录](references/validation.md)。本仓库不包含用户的原始口播视频、完整案例素材、模型权重、API Key 或 `node_modules`。使用第三方字体和素材时请遵守其各自许可。
+已验证的环境及范围见 [验证记录](references/validation.md)。高级财经风的参考截图、中英文字体（得意黑、Noto Sans SC，均为 OFL）、信息卡配图和演示字幕/封面放在 `styles/premium-finance/` 下，可直接使用。仓库不包含原始口播视频、模型权重、API Key 或 `node_modules`。

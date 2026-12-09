@@ -37,7 +37,7 @@ python <skill>/scripts/runninghub_image.py submit --workdir jobs/edit-01 --mode 
 
 ## 透明背景：请求与验收分开
 
-`--background transparent` 将 `background:"transparent"` 原样传给当前端点；该参数**不在本次参考接口参数表中，尚未在本 Skill 的付费实测里确认有效**。不可仅凭 HTTP 成功、PNG 扩展名或 RGBA 四通道，宣称获得透明底。
+`--background transparent` 将 `background:"transparent"` 原样传给当前端点；该参数**不在本次参考接口参数表中，尚未在本 Skill 的付费实测里确认有效**。透明与否以实际像素检查为准，不以 HTTP 成功、PNG 扩展名或 RGBA 四通道判断。
 
 需要透明贴纸时一起使用 `--require-alpha`：
 

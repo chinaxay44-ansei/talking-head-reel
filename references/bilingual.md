@@ -1,6 +1,6 @@
 # 突破边界风格：源语言版与中文翻译版
 
-`assets/starter`每次只读根目录的一个`project.json`，不能声称它已自动双语。先完成并保存源语言工程，再建立另一个独立可编辑工程，包含同版本的`src`、依赖清单与全部实际素材；不需要复制node_modules、缓存或已导出成片。两个工程复用相同的源视频与原声文件（可在各自项目中复制，保持相对路径），确保时序、图形动画和素材位置一致。分别设置不同的`outputName`，例如`reel-original`和`reel-zh`，避免混淆或覆盖。
+`assets/starter`每次只读根目录的一个`project.json`。先完成并保存源语言工程，再建立另一个独立可编辑工程，包含同版本的`src`、依赖清单与全部实际素材；不需要复制node_modules、缓存或已导出成片。两个工程复用相同的源视频与原声文件（可在各自项目中复制，保持相对路径），确保时序、图形动画和素材位置一致。分别设置不同的`outputName`，例如`reel-original`和`reel-zh`，避免混淆或覆盖。
 
 AI按整句翻译校正后的源语言SRT生成`zh.srt`，保留对应语义与句级时间，不为改写过的词伪造逐词精度。中文工程`project.json`设`language: zh-CN`、`direction: ltr`，替换`captions`；完整翻译`cover.title/accent`、所有`scenes[].title/accent/subtitle`、`items[].label`、`photos[].label`，以及自定义`CustomGraphic.tsx`、其他源代码和图像中所有可见文字。检查视频原始画面内嵌字；需遮盖/替换时不能遮住人物。logo、品牌、数字等按语义和用户要求处理。
 
@@ -16,4 +16,4 @@ python <skill>/scripts/chinese_variant.py create --project <源语言工程> --m
 
 为中文工程引入可合法使用、覆盖实际中文与符号的完整字体，写入`public/assets/fonts`并在`project.json`中指定；禁止使用附带的仅阿文Alexandria字体或本次示例的极小字库。运行字体覆盖检查，范围包含字幕、封面和所有图形文字，不只是字幕。中文与源语言句子长度不同，要在各自画面调整换行、字号、布局、阅读方向，不得改变事实逻辑；如果只有部分内容可翻译要明示未完成。
 
-分别执行`npm ci`、`npm run check`、`audit_project.py`，按各自配置在预览中检查并导出MP4和封面。保留两份配置、字幕、字体、素材清单和原音轨；不把测试帧、草稿或单条成片当作完成两版。独立工程的引用必须相对自身`public`，不得依赖另一台机器路径。默认都是外语原声，中文是文字翻译版。
+分别执行`npm ci`、`npm run check`、`audit_project.py`，按各自配置在预览中检查并导出MP4和封面。保留两份配置、字幕、字体、素材清单和原音轨。独立工程的引用必须相对自身`public`，不得依赖另一台机器路径。默认都是外语原声，中文是文字翻译版。

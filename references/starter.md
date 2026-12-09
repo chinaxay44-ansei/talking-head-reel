@@ -2,7 +2,7 @@
 
 `assets/starter/` 是从已验证作品提取的工程骨架，依赖固定为 Remotion 4.0.549、React 19.3.1；附 `package-lock.json`，在新机器运行 `npm ci`。未携带 node_modules、浏览器、用户真人视频、密钥、原模板运行器或本机字体路径。
 
-骨架项目初始 `status: "draft"`，且缺少口播视频。它不会假装是一条可交付成片。导入媒体和字幕、按文案完成定制、检查素材密度与画面之后才设置为 `ready`。
+骨架项目初始 `status: "draft"`，且缺少口播视频。导入媒体和字幕、按文案完成定制、检查素材密度与画面之后才设置为 `ready`。
 
 ## 输入与命令
 
@@ -77,11 +77,11 @@ npm run cover
 | `title` | title / accent / subtitle | 一到两层大字、红线、重点词 | 需要特定词组逐段显现时 |
 | `comparison` | 两个 items、operator | 两概念对比，默认 ≠ | 柱高同步变化、流量等新逻辑 |
 | `balance` | 两个 items、operator | 两概念相减，默认 −；RTL 依阅读顺序排列 | 多项净值、具体计算关系 |
-| `growth` | title / accent / subtitle | 无数轴、无数字的概念增长阶梯 | 真数据图、不同增长逻辑、非增长主题 |
+| `growth` | title / accent / subtitle | 增长阶梯 | 真数据图、不同增长逻辑、非增长主题 |
 | `cta` | title / accent / subtitle | 大评论词、蓝边倾斜卡 | 特定表格、产品或资料包布局 |
 | `custom` | customKey / items | `CustomGraphic.tsx` 中的自定义图形 | 本次字幕逻辑不适合通用图形时必须定制 |
 
-这些是可复用的视觉积木，不能把每条新口播硬套“高薪≠财富”。标题与字幕不承担全部叙事；根据因果、对比、流程、组成关系选择动态图形。`growth` 的五根柱仅为概念示意，不代表金额或收益；有精确数值时另写数据映射，不造数据。
+这些是可复用的视觉积木，不能把每条新口播硬套“高薪≠财富”。标题与字幕不承担全部叙事；根据因果、对比、流程、组成关系选择动态图形。`growth` 的五根柱表现增长趋势；有具体数值时另写数据映射。
 
 `customKey: "relationship"` 的默认实现仅为两个概念间的关系箭头。扩充 `src/CustomGraphic.tsx`，为新关系写明确分支。未知 customKey 会报错，避免静默渲染错误图形。
 

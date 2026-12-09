@@ -35,7 +35,7 @@ python scripts/media_assets.py noto --codepoint 1f4b0 --fallback 1f911 --format 
 
 实测 💰 (`1f4b0`) 不在官方动画索引中，其 Lottie URL 为404；🤑 (`1f911`) 的 GIF/Lottie 均可用。不要把“部分 Emoji 不存在”写成全部 Noto 无法访问。未给 `--fallback` 时，缺失将明确非零退出，不静默删成功文件；只有调用者明确选择的备用 codepoint 才尝试替换，结果报告 `requestedCodepoint` / `selectedCodepoint` / `fallbackUsed`。`--fallback` 可重复。支持 FE0F 变体正规化，保留 ZWJ 序列，不逐字符拆毁组合 Emoji。
 
-GIF 用 Remotion 帧同步动画组件，例如 `@remotion/gif`，不要用自由播放时钟的普通 `<img>` 作为动画。Lottie 需相同 Remotion 版本的 `@remotion/lottie`；缺包时用已验证 GIF 备选，不伪装 JSON 已播放。保留本地文件，渲染时不依赖远端 CDN。
+GIF 用 Remotion 帧同步动画组件，例如 `@remotion/gif`，不要用自由播放时钟的普通 `<img>` 作为动画。Lottie 需相同 Remotion 版本的 `@remotion/lottie`；缺包时用已验证 GIF 备选。保留本地文件，渲染时不依赖远端 CDN。
 
 ## 字幕与翻译
 

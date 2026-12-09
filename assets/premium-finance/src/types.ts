@@ -1,0 +1,275 @@
+// Premium Finance (高级财经风) project schema. One project = one timeline,
+// several locales. Every visible string is a Localized value so the source
+// language and the Chinese version share timing, layout and media.
+
+export type Localized = string | Record<string, string>;
+
+export type Caption = {
+  text: string;
+  startMs: number;
+  endMs: number;
+  timestampMs: number | null;
+  confidence: number | null;
+};
+
+export type FontSpec = { family: string; src: string; weight?: string };
+
+export type LocaleSpec = {
+  direction: "ltr" | "rtl";
+  /** Display font for titles and card headings. */
+  display: FontSpec;
+  /** Body font for captions, labels and numbers. */
+  body: FontSpec;
+  /** Font-size multiplier for display text (Arabic is usually 0.86–0.92). */
+  displayScale?: number;
+  captions: Caption[];
+  outputName: string;
+};
+
+export type Box = { x: number; y: number; w: number; h: number };
+export type PresenterMode = "full" | "card" | "circle" | "none";
+
+export type Tone = "default" | "alert" | "gold" | "muted";
+
+export type CardSpec = {
+  title: Localized;
+  kicker?: Localized;
+  /** public/ relative image, ideally an object shot on black. */
+  image?: string;
+  /** seconds after scene start when the card enters */
+  at: number;
+  /** seconds after scene start when the card dims (superseded idea) */
+  dimAt?: number;
+  /** seconds after scene start when the card becomes the highlighted one */
+  activeAt?: number;
+  /** draws a thin red strike through the title */
+  strikeAt?: number;
+  tone?: Tone;
+};
+
+export type SeriesSpec = {
+  label: Localized;
+  /** normalised 0..1 points, evenly spaced on the x axis */
+  values: number[];
+  kind: "area" | "line" | "dashed";
+  color: "blue" | "salmon" | "silver" | "red" | "cream" | "green";
+  at: number;
+  drawSeconds?: number;
+};
+
+export type BarSpec = {
+  label: Localized;
+  segments: { value: number; color: "blue" | "salmon" | "silver" | "graphite" | "slate" | "cream" }[];
+  highlight?: boolean;
+};
+
+export type SceneKind =
+  | "hook"
+  | "stack"
+  | "chain"
+  | "lineChart"
+  | "barChart"
+  | "footage"
+  | "pair"
+  | "cta";
+
+export type SceneSpec = {
+  id: string;
+  start: number;
+  end: number;
+  kind: SceneKind;
+  presenter: PresenterMode;
+  presenterBox?: Box;
+  title?: Localized;
+  kicker?: Localized;
+  /** at what scene second the title lockup enters (default 0) */
+  titleAt?: number;
+  cards?: CardSpec[];
+  /** lineChart */
+  series?: SeriesSpec[];
+  xLabels?: Localized[];
+  highlight?: { from: number; to: number; at: number; label?: Localized };
+  arrow?: { at: number };
+  /** barChart */
+  bars?: BarSpec[];
+  legend?: { label: Localized; color: BarSpec["segments"][number]["color"] }[];
+  callout?: { bar: number; text: Localized; at: number };
+  unit?: Localized;
+  barsAt?: number;
+  /** left edge of the bar plot; raise it (e.g. 380) to leave room for a circle presenter */
+  chartLeft?: number;
+  /** footage */
+  clips?: { src: string; at: number; trimBeforeSeconds?: number }[];
+  /** cta sheet rows */
+  rows?: { label: Localized; kicker?: Localized; at: number; emphasis?: boolean }[];
+  keyword?: { text: Localized; label: Localized; at: number };
+  /** small circular context badge (小lin “美伊冲突” sticker) */
+  badge?: { src: string; label: Localized; x: number; y: number; at: number };
+  /** optional small line under a chart, e.g. data source or period */
+  note?: Localized;
+};
+
+export type SoundSpec = { src: string; start: number; volume: number };
+
+export type Project = {
+  schemaVersion: 1;
+  style: "premium-finance";
+  status: "draft" | "ready";
+  durationSeconds: number;
+  fps: number;
+  width: 1080;
+  height: 1920;
+  sourceLocale: string;
+  locales: Record<string, LocaleSpec>;
+  /** Latin font used by English kicker lines in every locale */
+  latin: FontSpec;
+  speaker: {
+    src: string;
+    sourceWidth: number;
+    sourceHeight: number;
+    /** face centre in the source frame, 0..1 */
+    faceX: number;
+    faceY: number;
+  };
+  scenes: SceneSpec[];
+  sounds?: SoundSpec[];
+  cover: {
+    title: Localized;
+    accent?: Localized;
+    kicker?: Localized;
+    frameSeconds: number;
+  };
+};
+
+const PATH_OK = /^assets\/[A-Za-z0-9._\-/]+$/;
+const KINDS: SceneKind[] = [
+  "hook",
+  "stack",
+  "chain",
+  "lineChart",
+  "barChart",
+  "footage",
+  "pair",
+  "cta",
+];
+const MODES: PresenterMode[] = ["full", "card", "circle", "none"];
+
+export const tr = (value: Localized | undefined, locale: string): string => {
+  if (value === undefined) return "";
+  if (typeof value === "string") return value;
+  const text = value[locale];
+  if (text === undefined) throw new Error(`Missing ${locale} text: ${JSON.stringify(value)}`);
+  return text;
+};
+
+/** Visit every Localized value of the project (for validation and audits). */
+export function localizedValues(p: Project): { path: string; value: Localized }[] {
+  const out: { path: string; value: Localized }[] = [];
+  const add = (path: string, v: Localized | undefined) => {
+    if (v !== undefined) out.push({ path, value: v });
+  };
+  add("cover.title", p.cover.title);
+  add("cover.accent", p.cover.accent);
+  add("cover.kicker", p.cover.kicker);
+  p.scenes.forEach((s, i) => {
+    const b = `scenes.${i}(${s.id})`;
+    add(`${b}.title`, s.title);
+    add(`${b}.kicker`, s.kicker);
+    add(`${b}.note`, s.note);
+    add(`${b}.unit`, s.unit);
+    s.cards?.forEach((c, j) => {
+      add(`${b}.cards.${j}.title`, c.title);
+      add(`${b}.cards.${j}.kicker`, c.kicker);
+    });
+    s.series?.forEach((c, j) => add(`${b}.series.${j}.label`, c.label));
+    s.xLabels?.forEach((c, j) => add(`${b}.xLabels.${j}`, c));
+    add(`${b}.highlight.label`, s.highlight?.label);
+    s.bars?.forEach((c, j) => add(`${b}.bars.${j}.label`, c.label));
+    s.legend?.forEach((c, j) => add(`${b}.legend.${j}.label`, c.label));
+    add(`${b}.callout.text`, s.callout?.text);
+    s.rows?.forEach((c, j) => {
+      add(`${b}.rows.${j}.label`, c.label);
+      add(`${b}.rows.${j}.kicker`, c.kicker);
+    });
+    add(`${b}.keyword.text`, s.keyword?.text);
+    add(`${b}.keyword.label`, s.keyword?.label);
+    add(`${b}.badge.label`, s.badge?.label);
+  });
+  return out;
+}
+
+export function mediaPaths(p: Project): string[] {
+  const paths = [p.speaker.src, p.latin.src];
+  for (const l of Object.values(p.locales)) paths.push(l.display.src, l.body.src);
+  for (const s of p.scenes) {
+    s.cards?.forEach((c) => c.image && paths.push(c.image));
+    s.clips?.forEach((c) => paths.push(c.src));
+    if (s.badge) paths.push(s.badge.src);
+  }
+  (p.sounds ?? []).forEach((s) => paths.push(s.src));
+  return [...new Set(paths)];
+}
+
+export function validateProject(p: Project): void {
+  const fail = (m: string) => {
+    throw new Error(`project.json: ${m}`);
+  };
+  if (p.schemaVersion !== 1 || p.style !== "premium-finance") fail("not a premium-finance v1 project");
+  if (p.width !== 1080 || p.height !== 1920) fail("output must be 1080x1920");
+  if (!(p.durationSeconds > 0) || !(p.fps > 0)) fail("invalid duration or fps");
+  const locales = Object.keys(p.locales);
+  if (!locales.includes(p.sourceLocale)) fail("sourceLocale must be one of locales");
+  for (const src of mediaPaths(p))
+    if (!PATH_OK.test(src) || src.includes("..")) fail(`media path must be public-relative under assets/: ${src}`);
+  for (const [code, l] of Object.entries(p.locales)) {
+    if (!/^[a-zA-Z0-9-]+$/.test(code)) fail(`bad locale code ${code}`);
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(l.outputName)) fail(`bad outputName for ${code}`);
+    let last = 0;
+    l.captions.forEach((c, i) => {
+      if (!c.text.trim()) fail(`${code} caption ${i + 1} empty`);
+      if (c.startMs < last - 1 || c.endMs <= c.startMs) fail(`${code} caption ${i + 1} overlaps or is reversed`);
+      if (c.endMs > p.durationSeconds * 1000 + 1) fail(`${code} caption ${i + 1} exceeds duration`);
+      last = c.endMs;
+    });
+  }
+  const ids = new Set<string>();
+  let lastEnd = 0;
+  for (const s of p.scenes) {
+    if (ids.has(s.id)) fail(`duplicate scene id ${s.id}`);
+    ids.add(s.id);
+    if (!KINDS.includes(s.kind)) fail(`unknown scene kind ${s.kind} in ${s.id}`);
+    if (!MODES.includes(s.presenter)) fail(`unknown presenter mode in ${s.id}`);
+    if (s.start < lastEnd - 1e-6 || s.end <= s.start || s.end > p.durationSeconds + 1e-6)
+      fail(`scene ${s.id} overlaps, is reversed or exceeds duration`);
+    lastEnd = s.end;
+    const len = s.end - s.start;
+    const late = (at: number | undefined, what: string) => {
+      if (at !== undefined && (at < 0 || at >= len)) fail(`${s.id}: ${what} at ${at}s is outside the scene`);
+    };
+    late(s.titleAt, "title");
+    s.cards?.forEach((c, i) => {
+      late(c.at, `card ${i}`);
+      late(c.dimAt, `card ${i} dim`);
+      late(c.activeAt, `card ${i} active`);
+      late(c.strikeAt, `card ${i} strike`);
+    });
+    if (s.kind === "lineChart") {
+      if (!s.series?.length) fail(`${s.id}: lineChart needs series`);
+      s.series!.forEach((x) => {
+        if (x.values.length < 2 || x.values.some((v) => v < 0 || v > 1)) fail(`${s.id}: series values must be 0..1, ≥2 points`);
+      });
+    }
+    if (s.kind === "barChart" && !s.bars?.length) fail(`${s.id}: barChart needs bars`);
+    if (s.kind === "footage" && !s.clips?.length) fail(`${s.id}: footage needs clips`);
+    if ((s.kind === "stack" || s.kind === "chain" || s.kind === "pair") && !s.cards?.length)
+      fail(`${s.id}: ${s.kind} needs cards`);
+  }
+  for (const { path, value } of localizedValues(p)) {
+    if (typeof value === "string") continue;
+    for (const code of locales)
+      if (typeof value[code] !== "string" || !value[code].trim()) fail(`${path} lacks ${code} text`);
+  }
+  (p.sounds ?? []).forEach((s, i) => {
+    if (s.start < 0 || s.start >= p.durationSeconds || s.volume <= 0 || s.volume > 1) fail(`sound ${i} invalid`);
+  });
+}

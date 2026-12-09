@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "style": "premium-finance",
+  "status": "draft",
+  "durationSeconds": 10,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "sourceLocale": "en",
+  "latin": { "family": "PFLatin", "src": "assets/fonts/Latin-Alexandria.ttf", "weight": "100 900" },
+  "speaker": { "src": "assets/input/talk.mp4", "sourceWidth": 1080, "sourceHeight": 1920, "faceX": 0.5, "faceY": 0.38 },
+  "locales": {},
+  "scenes": [],
+  "sounds": [],
+  "cover": { "title": "TODO", "kicker": "TODO", "frameSeconds": 1 }
+}
