@@ -1,0 +1,223 @@
+{
+  "captions": [
+    {
+      "text": "راتبك مرتفع",
+      "startMs": 0,
+      "endMs": 1100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "لكنك قد لا تبني أي ثروة، والسبب مو دايمًا قلة الدخل",
+      "startMs": 1233,
+      "endMs": 4600,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "إذا كلما زاد راتبك زادت مصاريفك",
+      "startMs": 4900,
+      "endMs": 7200,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "فأنت ممكن ترفع مستوى حياتك",
+      "startMs": 7200,
+      "endMs": 9100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "بدون ما تزيد أصولك",
+      "startMs": 9200,
+      "endMs": 10733,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "الثروة الحقيقية مو بس كم تكسب كل شهر",
+      "startMs": 10833,
+      "endMs": 14433,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "بل كم تحتفظ فيه",
+      "startMs": 14566,
+      "endMs": 15933,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "وكم تملك من أصول وكم عليك من ديون",
+      "startMs": 16000,
+      "endMs": 18700,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "شخص دخله أقل لكنه يدخر ويستثمر بانتظام",
+      "startMs": 18700,
+      "endMs": 21833,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "ممكن يبني قاعدة مالية أقوى مع الوقت",
+      "startMs": 21966,
+      "endMs": 25000,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "السؤال مو كم راتبك، السؤال كم يبقى من دخلك",
+      "startMs": 25066,
+      "endMs": 28466,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "ويعمل لصالحك؟ اكتب ثروة في التعليقات",
+      "startMs": 28700,
+      "endMs": 31866,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "وبرسل لك جدول حساب صافي ثروتك",
+      "startMs": 32066,
+      "endMs": 35433,
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "pages": [
+    {
+      "text": "راتبك مرتفع",
+      "startMs": 0,
+      "endMs": 1100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "لكنك قد لا تبني أي ثروة،",
+      "startMs": 1233,
+      "endMs": 2950,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "والسبب مو دايمًا قلة الدخل",
+      "startMs": 2950,
+      "endMs": 4600,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "إذا كلما زاد راتبك زادت مصاريفك",
+      "startMs": 4900,
+      "endMs": 7200,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "فأنت ممكن ترفع مستوى حياتك",
+      "startMs": 7200,
+      "endMs": 9100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "بدون ما تزيد أصولك",
+      "startMs": 9200,
+      "endMs": 10733,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "الثروة الحقيقية مو بس",
+      "startMs": 10833,
+      "endMs": 12400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "كم تكسب كل شهر",
+      "startMs": 12400,
+      "endMs": 14433,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "بل كم تحتفظ فيه",
+      "startMs": 14566,
+      "endMs": 15933,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "وكم تملك من أصول",
+      "startMs": 16000,
+      "endMs": 17350,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "وكم عليك من ديون",
+      "startMs": 17350,
+      "endMs": 18700,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "شخص دخله أقل لكنه يدخر ويستثمر بانتظام",
+      "startMs": 18700,
+      "endMs": 21833,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "ممكن يبني قاعدة مالية أقوى مع الوقت",
+      "startMs": 21966,
+      "endMs": 25000,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "السؤال مو كم راتبك،",
+      "startMs": 25066,
+      "endMs": 26600,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "السؤال كم يبقى من دخلك",
+      "startMs": 26600,
+      "endMs": 28466,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "ويعمل لصالحك؟",
+      "startMs": 28700,
+      "endMs": 29500,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "اكتب ثروة في التعليقات",
+      "startMs": 29500,
+      "endMs": 31866,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "وبرسل لك جدول حساب صافي ثروتك",
+      "startMs": 32066,
+      "endMs": 35433,
+      "timestampMs": null,
+      "confidence": null
+    }
+  ]
+}

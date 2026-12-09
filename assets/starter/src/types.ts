@@ -1,0 +1,281 @@
+export type Caption = {
+  text: string;
+  startMs: number;
+  endMs: number;
+  timestampMs: number | null;
+  confidence: number | null;
+};
+export type PhotoSpec = {
+  src: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  angle?: number;
+  at?: number;
+  label?: string;
+};
+export type SceneSpec = {
+  id: string;
+  start: number;
+  end: number;
+  presenter: "full" | "avatar";
+  kind: "title" | "comparison" | "balance" | "growth" | "cta" | "custom";
+  title: string;
+  accent?: string;
+  subtitle?: string;
+  operator?: string;
+  items?: { label: string; value?: number; color?: string }[];
+  photos?: PhotoSpec[];
+  footage?: {
+    src: string;
+    x?: number;
+    y?: number;
+    width?: number;
+    height?: number;
+    opacity?: number;
+    trimBeforeSeconds?: number;
+    loop?: boolean;
+  };
+  emoji?: { src: string; x: number; y: number; size: number; at?: number }[];
+  customKey?: string;
+};
+export type Project = {
+  schemaVersion: 1;
+  status: "draft" | "ready";
+  durationSeconds: number;
+  fps: number;
+  width: 1080;
+  height: 1920;
+  language: string;
+  direction: "rtl" | "ltr";
+  font: { family: string; src?: string; weight?: string };
+  speaker: {
+    src: string;
+    sourceWidth: number;
+    sourceHeight: number;
+    voiceSrc?: string;
+    avatar?: {
+      x?: number;
+      y?: number;
+      size?: number;
+      focusX?: number;
+      focusY?: number;
+    };
+  };
+  captions: Caption[];
+  scenes: SceneSpec[];
+  paperBreaks?: number[];
+  sounds?: { src: string; start: number; volume: number }[];
+  cover: { title: string; accent?: string; frameSeconds?: number };
+  outputName: string;
+};
+
+export function assetPath(value: string): string {
+  if (
+    !value ||
+    /^(?:[a-z]+:|[\\/])/i.test(value) ||
+    value.split(/[\\/]/).some((p) => p === "..")
+  )
+    throw new Error(`Use a path relative to public/: ${value}`);
+  return value.replace(/\\/g, "/");
+}
+export function validateProject(p: Project): void {
+  if (p.schemaVersion !== 1)
+    throw new Error("Unsupported project schemaVersion; use 1.");
+  if (!["draft", "ready"].includes(p.status))
+    throw new Error("Set project.status to draft or ready.");
+  if (p.width !== 1080 || p.height !== 1920)
+    throw new Error("This style requires 1080 × 1920 (9:16).");
+  if (
+    !Number.isFinite(p.durationSeconds) ||
+    p.durationSeconds <= 0 ||
+    !Number.isInteger(p.fps) ||
+    p.fps < 1 ||
+    p.fps > 120
+  )
+    throw new Error("Invalid durationSeconds or fps.");
+  if (!["ltr", "rtl"].includes(p.direction) || !p.font?.family || !p.language)
+    throw new Error("Set language, direction and font.family.");
+  if (
+    !(
+      Number.isFinite(p.speaker?.sourceWidth) &&
+      Number.isFinite(p.speaker?.sourceHeight) &&
+      p.speaker.sourceWidth > 0 &&
+      p.speaker.sourceHeight > 0
+    )
+  )
+    throw new Error("Set speaker source dimensions from ffprobe.");
+  assetPath(p.speaker.src);
+  if (p.speaker.voiceSrc) assetPath(p.speaker.voiceSrc);
+  if (p.font.src) assetPath(p.font.src);
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(p.outputName))
+    throw new Error(
+      "Use a portable outputName containing only letters, digits, dot, dash and underscore.",
+    );
+  const ids = new Set<string>();
+  let previousEnd = 0;
+  for (const s of p.scenes) {
+    if (!s.id || ids.has(s.id))
+      throw new Error("Every scene needs a unique id.");
+    ids.add(s.id);
+    if (
+      !Number.isFinite(s.start) ||
+      !Number.isFinite(s.end) ||
+      s.start < 0 ||
+      s.start < previousEnd - 0.0001 ||
+      s.end <= s.start ||
+      s.end > p.durationSeconds + 0.001
+    )
+      throw new Error(`Scene timing invalid or overlapping: ${s.id}`);
+    if (
+      !["full", "avatar"].includes(s.presenter) ||
+      !["title", "comparison", "balance", "growth", "cta", "custom"].includes(
+        s.kind,
+      )
+    )
+      throw new Error(`Unknown presenter or scene kind: ${s.id}`);
+    if (
+      (s.kind === "comparison" || s.kind === "balance") &&
+      s.items?.length !== 2
+    )
+      throw new Error(`${s.kind} requires exactly two labelled items: ${s.id}`);
+    for (const item of s.items ?? []) {
+      if (
+        item.value !== undefined &&
+        (!Number.isFinite(item.value) || item.value < 0)
+      )
+        throw new Error(`Negative/nonfinite chart value: ${s.id}`);
+    }
+    for (const photo of s.photos ?? []) {
+      assetPath(photo.src);
+      if (
+        !(
+          [
+            photo.x,
+            photo.y,
+            photo.width,
+            photo.height,
+            photo.at ?? 0,
+            photo.angle ?? 0,
+          ].every(Number.isFinite) &&
+          photo.width > 0 &&
+          photo.height > 0 &&
+          (photo.at ?? 0) >= 0
+        )
+      )
+        throw new Error(`Invalid photo dimensions: ${s.id}`);
+    }
+    if (s.footage) {
+      assetPath(s.footage.src);
+      if (
+        s.footage.trimBeforeSeconds !== undefined &&
+        (!Number.isFinite(s.footage.trimBeforeSeconds) ||
+          s.footage.trimBeforeSeconds < 0)
+      )
+        throw new Error("Footage trimBeforeSeconds must be nonnegative.");
+      if (
+        s.footage.opacity !== undefined &&
+        (!Number.isFinite(s.footage.opacity) ||
+          s.footage.opacity < 0 ||
+          s.footage.opacity > 1)
+      )
+        throw new Error("Footage opacity must be between 0 and 1.");
+      if (
+        ![
+          s.footage.x ?? 52,
+          s.footage.y ?? 760,
+          s.footage.width ?? 976,
+          s.footage.height ?? 660,
+        ].every(Number.isFinite) ||
+        (s.footage.width ?? 976) <= 0 ||
+        (s.footage.height ?? 660) <= 0
+      )
+        throw new Error("Invalid footage geometry.");
+    }
+    for (const emoji of s.emoji ?? []) {
+      assetPath(emoji.src);
+      if (
+        ![emoji.x, emoji.y, emoji.size, emoji.at ?? 0].every(Number.isFinite) ||
+        emoji.size <= 0 ||
+        (emoji.at ?? 0) < 0
+      )
+        throw new Error("Invalid emoji geometry or delay.");
+    }
+    previousEnd = s.end;
+  }
+  let lastCaptionEnd = 0;
+  for (const c of p.captions) {
+    if (
+      typeof c.text !== "string" ||
+      !c.text.trim() ||
+      !Number.isFinite(c.startMs) ||
+      !Number.isFinite(c.endMs) ||
+      c.startMs < 0 ||
+      c.startMs < lastCaptionEnd - 1 ||
+      c.endMs <= c.startMs ||
+      c.endMs > p.durationSeconds * 1000 + 40
+    )
+      throw new Error("Invalid/overlapping caption times.");
+    lastCaptionEnd = c.endMs;
+  }
+  for (const sound of p.sounds ?? []) {
+    assetPath(sound.src);
+    if (
+      !Number.isFinite(sound.start) ||
+      !Number.isFinite(sound.volume) ||
+      sound.start < 0 ||
+      sound.start >= p.durationSeconds ||
+      sound.volume < 0 ||
+      sound.volume > 1
+    )
+      throw new Error("Invalid sound timing or volume.");
+  }
+  const a = p.speaker.avatar;
+  if (
+    a &&
+    (![
+      a.x ?? 64,
+      a.y ?? 112,
+      a.size ?? 300,
+      a.focusX ?? 0.5,
+      a.focusY ?? 0.35,
+    ].every(Number.isFinite) ||
+      (a.x ?? 64) < 0 ||
+      (a.y ?? 112) < 0 ||
+      (a.x ?? 64) > 200 ||
+      (a.y ?? 112) > 400 ||
+      (a.x ?? 64) + (a.size ?? 300) > 1080 ||
+      (a.y ?? 112) + (a.size ?? 300) > 1920 ||
+      (a.size ?? 300) < 220 ||
+      (a.size ?? 300) > 400 ||
+      (a.focusX ?? 0.5) < 0 ||
+      (a.focusX ?? 0.5) > 1 ||
+      (a.focusY ?? 0.35) < 0 ||
+      (a.focusY ?? 0.35) > 1)
+  )
+    throw new Error(
+      "Avatar must fit at upper left (x 0–200, y 0–400), size 220–400 px, focus coordinates 0–1; all finite.",
+    );
+  for (const at of p.paperBreaks ?? [])
+    if (!Number.isFinite(at) || at < 0 || at >= p.durationSeconds)
+      throw new Error("paperBreaks must be seconds within the video.");
+}
+
+export function mediaPaths(p: Project): string[] {
+  return [
+    ...new Set(
+      [
+        p.speaker.src,
+        p.speaker.voiceSrc,
+        p.font.src,
+        ...p.scenes.flatMap((s) => [
+          ...(s.photos?.map((x) => x.src) ?? []),
+          s.footage?.src,
+          ...(s.emoji?.map((x) => x.src) ?? []),
+        ]),
+        ...(p.sounds ?? []).map((x) => x.src),
+      ].filter((s): s is string => Boolean(s)),
+    ),
+  ];
+}

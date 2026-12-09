@@ -1,0 +1,38 @@
+[
+  {
+    "file": "soft-whoosh.wav",
+    "provider": "Mixkit",
+    "author": "Mixkit",
+    "id": 3005,
+    "title": "Explainer video pops whoosh light pop",
+    "pageURL": "https://mixkit.co/free-sound-effects/whoosh/",
+    "downloadURL": "https://assets.mixkit.co/active_storage/sfx/3005/3005.wav",
+    "duration": 0.180091,
+    "bytes": 173318,
+    "suggestedRemotionVolume": 0.09
+  },
+  {
+    "file": "soft-click.wav",
+    "provider": "Mixkit",
+    "author": "Mixkit",
+    "id": 1125,
+    "title": "Typewriter soft click",
+    "pageURL": "https://mixkit.co/free-sound-effects/click/",
+    "downloadURL": "https://assets.mixkit.co/active_storage/sfx/1125/1125.wav",
+    "duration": 0.21898,
+    "bytes": 58022,
+    "suggestedRemotionVolume": 0.12
+  },
+  {
+    "file": "success.wav",
+    "provider": "Mixkit",
+    "author": "Mixkit",
+    "id": 2865,
+    "title": "Success software tone",
+    "pageURL": "https://mixkit.co/free-sound-effects/success/",
+    "downloadURL": "https://assets.mixkit.co/active_storage/sfx/2865/2865.wav",
+    "duration": 1.619138,
+    "bytes": 285660,
+    "suggestedRemotionVolume": 0.08
+  }
+]

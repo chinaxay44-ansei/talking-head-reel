@@ -1,0 +1,223 @@
+{
+  "captions": [
+    {
+      "text": "你的工资很高",
+      "startMs": 0,
+      "endMs": 1100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "却未必积累得了财富，原因不一定是收入太低",
+      "startMs": 1233,
+      "endMs": 4600,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "如果工资一涨，开支也跟着涨",
+      "startMs": 4900,
+      "endMs": 7200,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "你的生活水平可能提高了",
+      "startMs": 7200,
+      "endMs": 9100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "资产却没有增加",
+      "startMs": 9200,
+      "endMs": 10733,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "真正的财富，不只取决于你每个月赚多少钱",
+      "startMs": 10833,
+      "endMs": 14433,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "还取决于你能留下多少",
+      "startMs": 14566,
+      "endMs": 15933,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "你拥有多少资产，又背负多少负债",
+      "startMs": 16000,
+      "endMs": 18700,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "收入较低的人，坚持储蓄和投资",
+      "startMs": 18700,
+      "endMs": 21833,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "也可能随着时间，打下更稳固的财务基础",
+      "startMs": 21966,
+      "endMs": 25000,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "关键不是你的工资有多高，而是收入能留下多少",
+      "startMs": 25066,
+      "endMs": 28466,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "并为你创造收益？在评论区写下“财富”",
+      "startMs": 28700,
+      "endMs": 31866,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "我会发你一份净资产计算表",
+      "startMs": 32066,
+      "endMs": 35433,
+      "timestampMs": null,
+      "confidence": null
+    }
+  ],
+  "pages": [
+    {
+      "text": "你的工资很高",
+      "startMs": 0,
+      "endMs": 1100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "却未必积累得了财富",
+      "startMs": 1233,
+      "endMs": 2950,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "原因不一定是收入太低",
+      "startMs": 2950,
+      "endMs": 4600,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "如果工资一涨，开支也跟着涨",
+      "startMs": 4900,
+      "endMs": 7200,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "你的生活水平可能提高了",
+      "startMs": 7200,
+      "endMs": 9100,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "资产却没有增加",
+      "startMs": 9200,
+      "endMs": 10733,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "真正的财富，不只取决于",
+      "startMs": 10833,
+      "endMs": 12400,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "你每个月赚多少钱",
+      "startMs": 12400,
+      "endMs": 14433,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "还取决于你能留下多少",
+      "startMs": 14566,
+      "endMs": 15933,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "你拥有多少资产",
+      "startMs": 16000,
+      "endMs": 17350,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "又背负多少负债",
+      "startMs": 17350,
+      "endMs": 18700,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "收入较低的人，\n坚持储蓄和投资",
+      "startMs": 18700,
+      "endMs": 21833,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "也可能随着时间，\n打下更稳固的财务基础",
+      "startMs": 21966,
+      "endMs": 25000,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "关键不是你的工资有多高",
+      "startMs": 25066,
+      "endMs": 26600,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "而是收入能留下多少",
+      "startMs": 26600,
+      "endMs": 28466,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "并为你创造收益？",
+      "startMs": 28700,
+      "endMs": 29500,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "在评论区写下“财富”",
+      "startMs": 29500,
+      "endMs": 31866,
+      "timestampMs": null,
+      "confidence": null
+    },
+    {
+      "text": "我会发你一份净资产计算表",
+      "startMs": 32066,
+      "endMs": 35433,
+      "timestampMs": null,
+      "confidence": null
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "durationSeconds": 10,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "language": "ar",
+  "direction": "rtl",
+  "font": {
+    "family": "Alexandria",
+    "src": "assets/fonts/Alexandria-Variable.ttf",
+    "weight": "100 900"
+  },
+  "speaker": {
+    "src": "assets/presenter/talk.mp4",
+    "sourceWidth": 1080,
+    "sourceHeight": 1920,
+    "avatar": { "x": 64, "y": 112, "size": 300, "focusX": 0.5, "focusY": 0.35 }
+  },
+  "captions": [],
+  "scenes": [
+    {
+      "id": "import-your-content",
+      "start": 0,
+      "end": 10,
+      "presenter": "full",
+      "kind": "title",
+      "title": "Import your video and subtitles"
+    }
+  ],
+  "paperBreaks": [],
+  "sounds": [],
+  "cover": {
+    "title": "Your title",
+    "accent": "Your key idea",
+    "frameSeconds": 1
+  },
+  "outputName": "reel-v1"
+}

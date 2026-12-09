@@ -1,0 +1,4 @@
+interface:
+  display_name: "口播视频风格包装"
+  short_description: "指定风格包装口播视频，自动识别字幕并输出原文版与中文翻译版"
+  default_prompt: "使用 $talking-head-reel，为我的口播视频制作指定风格的包装，交付外语原文版、中文翻译版和可编辑工程。"
