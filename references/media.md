@@ -4,7 +4,9 @@
 
 ## 真实图片与视频
 
-突破边界风格的实拍素材源限 Pixabay / Mixkit；Noto 是独立的官方 Emoji 来源。其他风格按各自规则及用户要求选择来源，本脚本自身只处理所支持的来源。先用适当语种检索，查看候选缩略图/抽帧，按文案选图，禁止机械使用首条结果。Pixabay Key 由使用者在环境变量 `PIXABAY_API_KEY` 提供，不嵌入共享 Skill。
+**所有风格**的图片、视频、音效素材只从 Pixabay / Mixkit 获取；Noto 是独立的官方 Emoji 来源，RunningHub 用于 AI 生成。不使用其他素材网站。
+
+选择规则：只表达一种意象、没有精准要求的画面（阅读、上班、开会、城市、存钱等），直接用素材网原图；不易找到合格图、需要略微定制或需要抠图的物件，用 RunningHub 生成——要叠加在画面上的选透明底（`--background transparent --require-alpha`），整幅画面选非透明底。**不要从素材网下载图片再抠图。** 密度按 SKILL.md 包装前提：每30秒≥1段视频（最好2段）、≥5张图片，并多用 Emoji 贴纸。先用适当语种检索，查看候选缩略图/抽帧，按文案选图，禁止机械使用首条结果。Pixabay Key 由使用者在环境变量 `PIXABAY_API_KEY` 提供，不嵌入共享 Skill。
 
 ```sh
 python scripts/media_assets.py pixabay-search --query "saving coins" --kind photo --out work/candidates/saving.json
