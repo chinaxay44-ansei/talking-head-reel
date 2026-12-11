@@ -228,10 +228,10 @@ export function validateProject(p: Project): void {
   }
   if (!presenterRuns.length || Math.round(previousEnd * p.fps) !== Math.ceil(p.durationSeconds * p.fps))
     throw new Error("Presenter timeline must include the full ending.");
-  for (const [i, run] of presenterRuns.entries()) {
-    const transitionFrames = i === 0 && run.mode === "full" ? 0 : 18;
+  for (const run of presenterRuns) {
+    const transitionFrames = run.mode === "avatar" ? 18 : 0;
     if (run.end - run.start - transitionFrames <= 5 * p.fps)
-      throw new Error("Each full/avatar layout must remain stable for strictly more than 5 seconds, excluding the 18-frame transition.");
+      throw new Error("Each full/avatar layout must remain stable for strictly more than 5 seconds after its incoming transition (avatar 18 frames; full cut 0). ");
   }
   let lastCaptionEnd = 0;
   for (const c of p.captions) {

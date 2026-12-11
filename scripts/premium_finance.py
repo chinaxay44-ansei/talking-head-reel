@@ -244,7 +244,7 @@ def media_paths(p: dict) -> list:
 
 
 def presenter_layout_runs(scenes, duration, fps, errors):
-    """Match Stage.tsx's 16-frame layout morph, merging unchanged layouts."""
+    """Match Stage.tsx's circle morph and full-screen cut, merging unchanged layouts."""
     if not all(isinstance(v, (int, float)) and math.isfinite(v) and v > 0 for v in (duration, fps)):
         errors.append('invalid presenter timeline duration or fps')
         return []
@@ -259,13 +259,13 @@ def presenter_layout_runs(scenes, duration, fps, errors):
         if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (a, b)) or a < 0 or b <= a:
             errors.append('invalid presenter scene interval')
             continue
-        box = s.get('presenterBox') or {'x': 46, 'y': 60, 'w': 330, 'h': 330}
+        box = s.get('presenterBox') or {'x': 110, 'y': 290, 'w': 260, 'h': 260}
         if mode == 'circle':
             values = [box.get(k) for k in ('x', 'y', 'w', 'h')]
             if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
                 errors.append(f'{s.get("id")}: invalid circle presenterBox')
-                box = {'x': 46, 'y': 60, 'w': 330, 'h': 330}
-            elif not (0 <= box['x'] <= 160 and 0 <= box['y'] <= 200 and 220 <= min(box['w'], box['h']) <= 420):
+                box = {'x': 110, 'y': 290, 'w': 260, 'h': 260}
+            elif not (100 <= box['x'] <= 300 and 270 <= box['y'] <= 500 and 220 <= min(box['w'], box['h']) <= 420 and box['x'] + min(box['w'], box['h']) <= 930 and box['y'] + min(box['w'], box['h']) <= 1650):
                 errors.append(f'{s.get("id")}: circle must remain readable at the top-left')
         start, end = frame(a), frame(b)
         if start != cursor:
@@ -278,8 +278,8 @@ def presenter_layout_runs(scenes, duration, fps, errors):
         cursor = end
     if cursor != math.ceil(duration * fps):
         errors.append('presenter timeline must cover the full ending')
-    for i, run in enumerate(runs):
-        incoming = 0 if i == 0 and run['mode'] == 'full' else 16
+    for run in runs:
+        incoming = 0 if run['mode'] == 'full' else 16
         stable = run['endFrame'] - run['startFrame'] - incoming
         run.update(transitionFrames=incoming, stableFrames=stable, stableSeconds=stable / fps)
         del run['key']

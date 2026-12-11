@@ -78,7 +78,7 @@ function avatarAmount(frame: number, p: Project): number {
       )?.presenter ?? "full";
     const next = mode === "avatar" ? 1 : 0;
     if (next !== target) {
-      from = from + (target - from) * enter(at, last, 18);
+      from = next === 0 ? 0 : from + (target - from) * enter(at, last, 18);
       last = at;
       target = next;
     }
@@ -90,7 +90,7 @@ export const Presenter: React.FC<{ project: Project }> = ({ project: p }) => {
   const f = useCurrentFrame(),
     amount = avatarAmount(f, p);
   const a = p.speaker.avatar ?? {},
-    size = a.size ?? 300;
+    size = a.size ?? 260;
   const cw = 1080 + (size - 1080) * amount,
     ch = 1920 + (size - 1920) * amount;
   const ratio = p.speaker.sourceWidth / p.speaker.sourceHeight;
@@ -104,8 +104,8 @@ export const Presenter: React.FC<{ project: Project }> = ({ project: p }) => {
       style={{
         position: "absolute",
         zIndex: 20,
-        left: (a.x ?? 64) * amount,
-        top: (a.y ?? 112) * amount,
+        left: (a.x ?? 110) * amount,
+        top: (a.y ?? 290) * amount,
         width: cw,
         height: ch,
         overflow: "hidden",
@@ -143,9 +143,9 @@ const Captions: React.FC<{ project: Project }> = ({ project: p }) => {
       style={{
         position: "absolute",
         zIndex: 40,
-        left: 55,
-        right: 55,
-        bottom: 150,
+        left: 110,
+        right: 160,
+        bottom: 290,
         display: "flex",
         justifyContent: "center",
         translate: `0 ${10 * (1 - enter(f - (caption.startMs / 1000) * fps, 0, 5))}px`,

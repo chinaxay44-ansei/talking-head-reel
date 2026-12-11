@@ -97,6 +97,27 @@ class PremiumFinanceAuditTest(unittest.TestCase):
         p['scenes'][0]['end'] = p['scenes'][1]['start'] = 16 - 5 - 16 / 30
         self.assertTrue(any('strictly greater than 5' in e for e in self.run_audit(p)['errors']))
 
+    def test_full_screen_cut_does_not_reduce_stable_hold(self):
+        scenes = [
+            {'id': 'circle', 'start': 0, 'end': 6, 'presenter': 'circle'},
+            {'id': 'full', 'start': 6, 'end': 11, 'presenter': 'full'},
+        ]
+        errors = []
+        runs = pf.presenter_layout_runs(scenes, 11, 30, errors)
+        self.assertEqual([r['transitionFrames'] for r in runs], [16, 0])
+        self.assertTrue(any('strictly greater than 5' in e for e in errors))
+        scenes[-1]['end'] = 11 + 1 / 30
+        errors = []
+        runs = pf.presenter_layout_runs(scenes, 11 + 1 / 30, 30, errors)
+        self.assertEqual(errors, [])
+        self.assertEqual(runs[-1]['stableFrames'], 151)
+
+    def test_circle_must_fit_safe_area(self):
+        p = base_project()
+        self.assertEqual(self.run_audit(p)['errors'], [])
+        p['scenes'][1]['presenterBox'] = {'x': 99, 'y': 290, 'w': 260, 'h': 260}
+        self.assertTrue(any('top-left' in e for e in self.run_audit(p)['errors']))
+
     def test_adjacent_same_mode_content_scenes_merge(self):
         p = base_project()
         second = copy.deepcopy(p['scenes'][1])

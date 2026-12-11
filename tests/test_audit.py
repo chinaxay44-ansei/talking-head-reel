@@ -73,7 +73,12 @@ class AuditTests(unittest.TestCase):
     def test_short_final_layout_run_fails(self):
         self.project['scenes'][1]['end']=27
         self.project['scenes'].append({'id':'ending','start':27,'end':30,'presenter':'full','kind':'title','title':'End'})
-        result=self.run_audit();self.assertFalse(result['pass']);self.assertEqual(result['presenterRuns'][-1]['stableFrames'],72)
+        result=self.run_audit();self.assertFalse(result['pass']);self.assertEqual(result['presenterRuns'][-1]['stableFrames'],90)
+    def test_avatar_to_full_is_cut_without_transition_frames(self):
+        runs=[];errors=[]
+        scenes=[{'start':0,'end':6,'presenter':'full'},{'start':6,'end':13,'presenter':'avatar'},{'start':13,'end':18.1,'presenter':'full'}]
+        runs=audit_module.presenter_runs(scenes,18.1,30,errors.append)
+        self.assertFalse(errors,errors);self.assertEqual([r['transitionFrames'] for r in runs],[0,18,0]);self.assertEqual(runs[-1]['stableFrames'],153)
     def test_head_middle_and_tail_gaps_are_not_silently_accepted(self):
         for which in ('head','middle','tail'):
             with self.subTest(which=which):

@@ -210,7 +210,7 @@ export function mediaPaths(p: Project): string[] {
   return [...new Set(paths)];
 }
 
-/** Stage.tsx uses a 16-frame morph. Content scene changes do not restart a layout. */
+/** The circle has a 16-frame incoming morph; full screen cuts immediately. */
 export function validatePresenterTimeline(p: Project): void {
   const fail = (message: string): never => { throw new Error(`project.json: ${message}`); };
   if (![p.durationSeconds, p.fps].every((v) => Number.isFinite(v) && v > 0)) fail("invalid duration or fps");
@@ -219,9 +219,9 @@ export function validatePresenterTimeline(p: Project): void {
   for (const scene of p.scenes) {
     if (!MODES.includes(scene.presenter)) fail("presenter must be full or top-left circle; card/none are not permitted");
     if (![scene.start, scene.end].every(Number.isFinite) || scene.start < 0 || scene.end <= scene.start) fail("invalid presenter interval");
-    const box = scene.presenterBox ?? {x:46,y:60,w:330,h:330};
+    const box = scene.presenterBox ?? {x:110,y:290,w:260,h:260};
     if (scene.presenter === "circle" &&
-      (![box.x, box.y, box.w, box.h].every(Number.isFinite) || box.x < 0 || box.x > 160 || box.y < 0 || box.y > 200 || Math.min(box.w, box.h) < 220 || Math.min(box.w, box.h) > 420))
+      (![box.x, box.y, box.w, box.h].every(Number.isFinite) || box.x < 100 || box.x > 300 || box.y < 270 || box.y > 500 || Math.min(box.w, box.h) < 220 || Math.min(box.w, box.h) > 420 || box.x + Math.min(box.w, box.h) > 930 || box.y + Math.min(box.w, box.h) > 1650))
       fail("circle presenter must remain readable at the top-left");
     const start = Math.round(scene.start * p.fps), end = Math.round(scene.end * p.fps);
     if (start !== cursor) fail("presenter timeline has a gap or overlap");
@@ -232,8 +232,8 @@ export function validatePresenterTimeline(p: Project): void {
     cursor = end;
   }
   if (cursor !== Math.ceil(p.durationSeconds * p.fps)) fail("presenter timeline must cover the full ending");
-  runs.forEach((run, i) => {
-    const incoming = i === 0 && run.mode === "full" ? 0 : 16;
+  runs.forEach((run) => {
+    const incoming = run.mode === "full" ? 0 : 16;
     if (run.end - run.start - incoming <= 5 * p.fps) fail("each stable presenter layout must be strictly greater than 5 seconds after its incoming transition");
   });
   const minimum = Math.floor(5 * p.fps) + 1;

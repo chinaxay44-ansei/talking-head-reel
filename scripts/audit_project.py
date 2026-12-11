@@ -23,7 +23,7 @@ def emoji_identity(value):
     return value.lower()
 
 def presenter_runs(scenes,duration,fps,error):
-    """Match starter frame boundaries and its fixed 18-frame layout transition."""
+    """Match starter frames: 18-frame full-to-avatar shrink, zero-frame return cut."""
     if not isinstance(fps,(int,float)) or not math.isfinite(fps) or fps<=0 or not math.isfinite(duration) or duration<=0:
         return []
     # JavaScript Math.round for nonnegative timeline positions (not Python's ties-to-even).
@@ -58,7 +58,7 @@ def presenter_runs(scenes,duration,fps,error):
         else:
             runs.append({'mode':mode,'startFrame':start,'endFrame':end})
     for index,run in enumerate(runs):
-        incoming=0 if index==0 and run['mode']=='full' else 18
+        incoming=18 if run['mode']=='avatar' else 0
         stable=run['endFrame']-run['startFrame']-incoming
         run.update(transitionFrames=incoming,stableFrames=stable,stableSeconds=stable/fps)
         if stable<=5*fps:

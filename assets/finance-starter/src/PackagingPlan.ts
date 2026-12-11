@@ -30,6 +30,7 @@ export function validatePackagingPlan(duration:number,fps:number,segments=presen
   const item=segments[i];
   if(![item.start,item.end,item.transitionIn].every(Number.isFinite)||item.start<0||item.end<=item.start||item.transitionIn<0||!['full','avatar'].includes(item.mode))throw Error('Invalid presenter segment or mode');
   if(i===0&&item.transitionIn!==0)throw Error('Opening presenter segment must start already visible');
+  if(item.mode==='full'&&item.transitionIn!==0)throw Error('Avatar to full-screen must cut immediately; transitionIn must be zero');
   if(i>0&&(Math.abs(item.start-segments[i-1].end)>.001||item.mode===segments[i-1].mode))throw Error('Presenter segments must be contiguous and adjacent equal modes must be merged');
   const stableFrames=Math.round(item.end*fps)-Math.round(item.start*fps)-Math.round(item.transitionIn*fps);
   if(stableFrames/fps<=5)throw Error(`Presenter ${item.mode} at ${item.start}s has only ${stableFrames/fps}s stable hold: each full/avatar hold must be strictly longer than 5 seconds, excluding its incoming transition`);

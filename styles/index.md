@@ -4,6 +4,7 @@
 |---|---|---|
 | 突破边界 / Break Boundaries | [突破边界](break-boundaries/STYLE.md) | 已实现；包含独立Remotion骨架与案例参考 |
 | 高级财经风 / 财经风 / 小Lin说风格 / Premium Finance | [高级财经风](premium-finance/STYLE.md) | 已实现；独立Remotion模板 `assets/premium-finance`，单工程多语言，已用阿语口播完成阿语版+中文版演示渲染 |
+| 拼贴风 / 拼贴剪纸 / Collage Cutout | [拼贴风](collage/STYLE.md) | 实验；已制作样片，待审美确认；新视频需独立制作工程 |
 
 2026-12-11共同规则优先：全屏/左上圆头像每段稳定>5秒，Emoji每种每条成片只出现一次；具体见[共同要求](../references/common-packaging-rules.md)。财经风同时提供[阿语/中文帧同步模板](premium-finance/FRAME-STARTER.md)，模板间的配置结构不同，按对应入口使用。
 

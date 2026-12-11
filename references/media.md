@@ -6,6 +6,8 @@
 
 所有风格的图片、真实视频及音效素材网站限 Pixabay / Mixkit；Noto 是独立的官方 Emoji 贴纸来源，必要字体与AI生成资产另按对应流程处理。普通意象先搜索并目视筛选，精准定制和需要透明物体的图片直接AI生成，不默认找图后抠图。素材密度及Emoji必需项见[共同包装要求](common-packaging-rules.md)。先用适当语种检索，查看候选缩略图/抽帧，按文案选图，禁止机械使用首条结果。Pixabay Key 由使用者在环境变量 `PIXABAY_API_KEY` 提供，不嵌入共享 Skill。
 
+每条新片按实际展示的不同图片计数：示例工程图片最多`floor(N×0.2)`张，至少`ceil(N×0.8)`张须根据本片文案新生成或新搜索。记录每张图的来源类别、身份、文件哈希和画面时间窗；重命名、裁切或重新下载同一示例图仍为复用。用户提供的其他图片计入总数，但不自动算作新生成/新搜索。详情与验收边界见[共同包装要求](common-packaging-rules.md)。
+
 ```sh
 python scripts/media_assets.py pixabay-search --query "saving coins" --kind photo --out work/candidates/saving.json
 python scripts/media_assets.py pixabay-search --query "financial planning" --kind video --out work/candidates/budget.json

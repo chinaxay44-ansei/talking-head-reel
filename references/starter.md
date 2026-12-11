@@ -44,7 +44,7 @@ npm run cover
     "src": "assets/presenter/talk.mp4",
     "sourceWidth": 1080,
     "sourceHeight": 1934,
-    "avatar": {"x":64,"y":112,"size":300,"focusX":0.5,"focusY":0.35}
+    "avatar": {"x":110,"y":290,"size":260,"focusX":0.5,"focusY":0.35}
   },
   "captions": [
     {"text":"实际字幕","startMs":0,"endMs":1100,"timestampMs":null,"confidence":null}
@@ -65,7 +65,7 @@ npm run cover
 ### 真人与声音
 
 - 全程只有一个 `<Video>` 持续挂载，始终使用源时间，不在场景切换时重启口型。
-- 每个场景 `presenter` 为 `full` 或 `avatar`。尺寸、位置、圆角在 18 帧内连续插值；没有“隐藏真人”状态。
+- 每个场景 `presenter` 为 `full` 或 `avatar`。从全屏缩为头像时尺寸、位置、圆角在18帧内连续插值；从头像回全屏硬切，没有“隐藏真人”状态。
 - 头像采用视频比例计算 cover 裁切，而非把横竖视频拉成圆。`focusX/focusY` 为 0–1 的裁切位置，类似 object-position；实际脸中心需抽帧确认，不可盲用默认值。真人脸在运动中仍须完整可见。
 - `speaker.voiceSrc` 可省略：此时连续真人视频保留原声。填写该字段后视频静音，仅一条独立声音轨。若做响度处理，输入输出时长与语音位置须校验，不能重复叠加原声。
 - 初始导入不自动剪口播、改速度或删除间隙。需要时必须同步重算字幕和所有场景时间。
@@ -92,10 +92,10 @@ npm run cover
 ```json
 {
   "photos": [
-    {"src":"assets/stock/example.jpg","x":90,"y":1180,"width":340,"height":290,"angle":-4,"at":0.3,"label":"可选大标签"}
+    {"src":"assets/stock/example.jpg","x":150,"y":1050,"width":340,"height":290,"angle":-4,"at":0.3,"label":"可选大标签"}
   ],
   "footage": {
-    "src":"assets/stock/example.mp4","x":52,"y":760,"width":976,"height":660,"opacity":0.18,"trimBeforeSeconds":0,"loop":false
+    "src":"assets/stock/example.mp4","x":130,"y":760,"width":760,"height":500,"opacity":0.65,"trimBeforeSeconds":0,"loop":false
   },
   "emoji": [
     {"identity":"1f911","src":"assets/emoji/example.gif","x":100,"y":650,"size":130,"at":0.5}
@@ -107,7 +107,7 @@ npm run cover
 
 `emoji[].identity`为必填的规范化codepoint（例如`1f911`）或自定义图案稳定ID，同一成片内不得重复，不能换src伪装新图案。当前scene式骨架每个Emoji只能登记在一个scene中；跨scene连续展示需移为一个全局时间窗，不可在后续scene重挂载。静态audit还按文件哈希查重，跨格式同图案由identity和人工检查保证。
 
-人物布局和内容场景分开考虑：相邻scene的presenter相同就合并为一个连续区间。该starter切换为18帧，首次full无入场、首次avatar也有18帧入场；每个合并区间扣除入场后严格>5秒，包含片尾。配置与runtime校验会拒绝短区间或首尾/gap缺失，修改内容scene时保持人物模式即可避免频繁往返。新稿也不能直接继承旧case-study的短切换与重复Emoji。
+人物布局和内容场景分开考虑：相邻scene的presenter相同就合并为一个连续区间。该starter从全屏缩为头像为18帧，首次avatar也有18帧入场；头像回全屏直接硬切，入场转场为0帧。每个合并区间扣除实际入场后严格>5秒，包含片尾。配置与runtime校验会拒绝短区间或首尾/gap缺失。新稿也不能直接继承旧case-study的短切换与重复Emoji。
 
 素材计数须以最终画面**实际可见**为准。下载未使用、在 full 场景被忽略、延迟超出场景、透明度接近零的素材不算合格展示。
 
@@ -122,7 +122,7 @@ npm run cover
 ## 复现本次视觉时的调整点
 
 - 背景纸白 `#f4f3ef`，正文近黑 `#111310`，蓝 `#2462ea`，红 `#ff3b1f`；纸框在暗底上，转折时挤压、越界、红色撕边。
-- 1080画宽标题约78–150px，字幕61px；左上300px头像和字幕底部150px安全区优先。换语言后重新看换行，不简单保持同一字号。
+- 1080画宽标题约78–150px，字幕61px；头像和字幕实际边界落入[共同安全区](common-packaging-rules.md)，默认x=100–930、y=270–1650，上下留约14%；根据目标平台UI调整。换语言后重新看换行，不简单保持同一字号。
 - 普通图文卡倾斜约3–5度，12px白边和柔阴影；动画14–25帧入场，大事件才用扩框，避免每句同一个模板弹入。
 - 数据及字幕由JSON驱动，因此在Studio作为整体模板编辑；并非每张程序生成卡都可独立拖动写回源码。需要逐层Studio编辑时，把目标实例改为独立命名JSX节点。
 - 完成后检查全片、场景边界中间帧、头像进出位置、字幕长句、音效尾部及封面；成功编译不等于视觉通过。

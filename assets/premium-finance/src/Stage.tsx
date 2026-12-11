@@ -8,7 +8,7 @@ type State = { x: number; y: number; w: number; h: number; r: number; o: number;
 
 export const DEFAULT_BOX: Record<"card" | "circle", Box> = {
   card: { x: 40, y: 470, w: 500, h: 860 },
-  circle: { x: 46, y: 60, w: 330, h: 330 },
+  circle: { x: 110, y: 290, w: 260, h: 260 },
 };
 
 const FULL: State = { x: 0, y: 0, w: 1080, h: 1920, r: 0, o: 1, border: 0, glow: 0 };
@@ -32,7 +32,7 @@ const mix = (a: State, b: State, k: number): State => {
 const sceneAt = (p: Project, frame: number): SceneSpec | undefined =>
   p.scenes.find((s) => frame >= Math.round(s.start * p.fps) && frame < Math.round(s.end * p.fps));
 
-/** Presenter rectangle at a frame: 16-frame eased morph whenever the scene's presenter layout changes. */
+/** Shrink to the circle over 16 frames; cut directly back to full screen. */
 export function presenterState(p: Project, frame: number): State {
   const boundaries = [...new Set([0, ...p.scenes.flatMap((s) => [Math.round(s.start * p.fps), Math.round(s.end * p.fps)])])]
     .filter((b) => b <= frame)
@@ -52,7 +52,7 @@ export function presenterState(p: Project, frame: number): State {
     let next = target(mode, box, current);
     let start = current;
     if (current.o < 0.02 && next.o > 0) start = { ...next, x: next.x + next.w * 0.04, y: next.y + next.h * 0.04, w: next.w * 0.92, h: next.h * 0.92, o: 0 };
-    from = start;
+    from = mode === "full" ? next : start;
     goal = next;
     since = b;
     key = k;
@@ -157,8 +157,8 @@ export const Captions: React.FC = () => {
       style={{
         position: "absolute",
         zIndex: 60,
-        left: 60,
-        right: 60,
+        left: 100,
+        right: 150,
         top: 1418,
         display: "flex",
         justifyContent: "center",
@@ -179,7 +179,7 @@ export const Captions: React.FC = () => {
           textAlign: "center",
           whiteSpace: "pre-line",
           textShadow: "0 2px 3px rgba(0,0,0,.95), 0 0 18px rgba(0,0,0,.75), 0 0 2px #000",
-          maxWidth: 960,
+          maxWidth: 830,
         }}
       >
         {c.text}
