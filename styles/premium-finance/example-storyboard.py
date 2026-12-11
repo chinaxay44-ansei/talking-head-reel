@@ -1,4 +1,9 @@
-"""Storyboard for the demo reel: writes scenes/sounds/cover into project.json (captions untouched)."""
+"""Historical demo storyboard (captions untouched).
+
+This snapshot predates the 2026-12-11 rules. Its short presenter switches and
+card/none modes fail the current audit. Rewrite the presenter timeline before
+using it for a new reel; see STYLE.md and FRAME-STARTER.md for current workflows.
+"""
 import json
 
 P = 'premium-finance-demo/project.json'

@@ -8,7 +8,7 @@ type State = { x: number; y: number; w: number; h: number; r: number; o: number;
 
 export const DEFAULT_BOX: Record<"card" | "circle", Box> = {
   card: { x: 40, y: 470, w: 500, h: 860 },
-  circle: { x: 46, y: 430, w: 330, h: 330 },
+  circle: { x: 46, y: 60, w: 330, h: 330 },
 };
 
 const FULL: State = { x: 0, y: 0, w: 1080, h: 1920, r: 0, o: 1, border: 0, glow: 0 };
@@ -45,7 +45,8 @@ export function presenterState(p: Project, frame: number): State {
     const s = sceneAt(p, b);
     const mode = s?.presenter ?? "full";
     const box = s?.presenterBox;
-    const k = `${mode}:${JSON.stringify(box ?? null)}`;
+    const effective = box ?? (mode === "circle" ? DEFAULT_BOX.circle : DEFAULT_BOX.card);
+    const k = mode === "full" ? "full" : `${mode}:${effective.x},${effective.y},${Math.min(effective.w,effective.h)}`;
     if (k === key) continue;
     const current = mix(from, goal, prog(b, since, 16));
     let next = target(mode, box, current);

@@ -2,7 +2,7 @@
 
 `assets/starter/` 是从已验证作品提取的工程骨架，依赖固定为 Remotion 4.0.549、React 19.3.1；附 `package-lock.json`，在新机器运行 `npm ci`。未携带 node_modules、浏览器、用户真人视频、密钥、原模板运行器或本机字体路径。
 
-骨架项目初始 `status: "draft"`，且缺少口播视频。导入媒体和字幕、按文案完成定制、检查素材密度与画面之后才设置为 `ready`。
+骨架项目初始 `status: "draft"`，且缺少口播视频。它不会假装是一条可交付成片。导入媒体和字幕、按文案完成定制、检查素材密度与画面之后才设置为 `ready`。
 
 ## 输入与命令
 
@@ -77,11 +77,11 @@ npm run cover
 | `title` | title / accent / subtitle | 一到两层大字、红线、重点词 | 需要特定词组逐段显现时 |
 | `comparison` | 两个 items、operator | 两概念对比，默认 ≠ | 柱高同步变化、流量等新逻辑 |
 | `balance` | 两个 items、operator | 两概念相减，默认 −；RTL 依阅读顺序排列 | 多项净值、具体计算关系 |
-| `growth` | title / accent / subtitle | 增长阶梯 | 真数据图、不同增长逻辑、非增长主题 |
+| `growth` | title / accent / subtitle | 无数轴、无数字的概念增长阶梯 | 真数据图、不同增长逻辑、非增长主题 |
 | `cta` | title / accent / subtitle | 大评论词、蓝边倾斜卡 | 特定表格、产品或资料包布局 |
 | `custom` | customKey / items | `CustomGraphic.tsx` 中的自定义图形 | 本次字幕逻辑不适合通用图形时必须定制 |
 
-这些是可复用的视觉积木，不能把每条新口播硬套“高薪≠财富”。标题与字幕不承担全部叙事；根据因果、对比、流程、组成关系选择动态图形。`growth` 的五根柱表现增长趋势；有具体数值时另写数据映射。
+这些是可复用的视觉积木，不能把每条新口播硬套“高薪≠财富”。标题与字幕不承担全部叙事；根据因果、对比、流程、组成关系选择动态图形。`growth` 的五根柱仅为概念示意，不代表金额或收益；有精确数值时另写数据映射，不造数据。
 
 `customKey: "relationship"` 的默认实现仅为两个概念间的关系箭头。扩充 `src/CustomGraphic.tsx`，为新关系写明确分支。未知 customKey 会报错，避免静默渲染错误图形。
 
@@ -98,12 +98,16 @@ npm run cover
     "src":"assets/stock/example.mp4","x":52,"y":760,"width":976,"height":660,"opacity":0.18,"trimBeforeSeconds":0,"loop":false
   },
   "emoji": [
-    {"src":"assets/emoji/example.gif","x":100,"y":650,"size":130,"at":0.5}
+    {"identity":"1f911","src":"assets/emoji/example.gif","x":100,"y":650,"size":130,"at":0.5}
   ]
 }
 ```
 
 `photos[].at` 和 `emoji[].at` 是当前 scene 内的延迟秒数；视频 source trim 是源文件秒数。实拍一律静音，防止素材原声侵入。素材短于场景时可设置 `loop:true`，或缩短展示区间；检查接缝是否自然。GIF 通过帧同步组件播放；其他 Emoji 路径作为静态图，Lottie 应另加受控组件，不能把 Lottie JSON 当图片使用。
+
+`emoji[].identity`为必填的规范化codepoint（例如`1f911`）或自定义图案稳定ID，同一成片内不得重复，不能换src伪装新图案。当前scene式骨架每个Emoji只能登记在一个scene中；跨scene连续展示需移为一个全局时间窗，不可在后续scene重挂载。静态audit还按文件哈希查重，跨格式同图案由identity和人工检查保证。
+
+人物布局和内容场景分开考虑：相邻scene的presenter相同就合并为一个连续区间。该starter切换为18帧，首次full无入场、首次avatar也有18帧入场；每个合并区间扣除入场后严格>5秒，包含片尾。配置与runtime校验会拒绝短区间或首尾/gap缺失，修改内容scene时保持人物模式即可避免频繁往返。新稿也不能直接继承旧case-study的短切换与重复Emoji。
 
 素材计数须以最终画面**实际可见**为准。下载未使用、在 full 场景被忽略、延迟超出场景、透明度接近零的素材不算合格展示。
 

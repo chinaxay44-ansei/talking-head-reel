@@ -152,7 +152,7 @@ const KINDS: SceneKind[] = [
   "pair",
   "cta",
 ];
-const MODES: PresenterMode[] = ["full", "card", "circle", "none"];
+const MODES: PresenterMode[] = ["full", "circle"];
 
 export const tr = (value: Localized | undefined, locale: string): string => {
   if (value === undefined) return "";
@@ -210,6 +210,37 @@ export function mediaPaths(p: Project): string[] {
   return [...new Set(paths)];
 }
 
+/** Stage.tsx uses a 16-frame morph. Content scene changes do not restart a layout. */
+export function validatePresenterTimeline(p: Project): void {
+  const fail = (message: string): never => { throw new Error(`project.json: ${message}`); };
+  if (![p.durationSeconds, p.fps].every((v) => Number.isFinite(v) && v > 0)) fail("invalid duration or fps");
+  const runs: {mode: PresenterMode; key: string; start: number; end: number}[] = [];
+  let cursor = 0;
+  for (const scene of p.scenes) {
+    if (!MODES.includes(scene.presenter)) fail("presenter must be full or top-left circle; card/none are not permitted");
+    if (![scene.start, scene.end].every(Number.isFinite) || scene.start < 0 || scene.end <= scene.start) fail("invalid presenter interval");
+    const box = scene.presenterBox ?? {x:46,y:60,w:330,h:330};
+    if (scene.presenter === "circle" &&
+      (![box.x, box.y, box.w, box.h].every(Number.isFinite) || box.x < 0 || box.x > 160 || box.y < 0 || box.y > 200 || Math.min(box.w, box.h) < 220 || Math.min(box.w, box.h) > 420))
+      fail("circle presenter must remain readable at the top-left");
+    const start = Math.round(scene.start * p.fps), end = Math.round(scene.end * p.fps);
+    if (start !== cursor) fail("presenter timeline has a gap or overlap");
+    const key = scene.presenter === "full" ? "full" : `circle:${box.x},${box.y},${Math.min(box.w,box.h)}`;
+    const previous = runs[runs.length - 1];
+    if (previous && previous.key === key && previous.end === start) previous.end = end;
+    else runs.push({mode:scene.presenter,key,start,end});
+    cursor = end;
+  }
+  if (cursor !== Math.ceil(p.durationSeconds * p.fps)) fail("presenter timeline must cover the full ending");
+  runs.forEach((run, i) => {
+    const incoming = i === 0 && run.mode === "full" ? 0 : 16;
+    if (run.end - run.start - incoming <= 5 * p.fps) fail("each stable presenter layout must be strictly greater than 5 seconds after its incoming transition");
+  });
+  const minimum = Math.floor(5 * p.fps) + 1;
+  if (Math.ceil(p.durationSeconds*p.fps) >= minimum*2+16 && !(runs.some((r)=>r.mode==="full") && runs.some((r)=>r.mode==="circle")))
+    fail("video is long enough to include both full-screen and circle presenter layouts");
+}
+
 export function validateProject(p: Project): void {
   const fail = (m: string) => {
     throw new Error(`project.json: ${m}`);
@@ -217,6 +248,7 @@ export function validateProject(p: Project): void {
   if (p.schemaVersion !== 1 || p.style !== "premium-finance") fail("not a premium-finance v1 project");
   if (p.width !== 1080 || p.height !== 1920) fail("output must be 1080x1920");
   if (!(p.durationSeconds > 0) || !(p.fps > 0)) fail("invalid duration or fps");
+  validatePresenterTimeline(p);
   const locales = Object.keys(p.locales);
   if (!locales.includes(p.sourceLocale)) fail("sourceLocale must be one of locales");
   for (const src of mediaPaths(p))

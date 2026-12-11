@@ -17,15 +17,15 @@ def base_project():
     cap = [{'text': 'Your salary is high', 'startMs': 0, 'endMs': 1500, 'timestampMs': None, 'confidence': None}]
     font = {'family': 'F', 'src': 'assets/fonts/a.ttf'}
     return {
-        'schemaVersion': 1, 'style': 'premium-finance', 'status': 'draft', 'durationSeconds': 4, 'fps': 30,
+        'schemaVersion': 1, 'style': 'premium-finance', 'status': 'draft', 'durationSeconds': 16, 'fps': 30,
         'width': 1080, 'height': 1920, 'sourceLocale': 'en', 'latin': font,
         'speaker': {'src': 'assets/input/talk.mp4', 'sourceWidth': 1080, 'sourceHeight': 1920, 'faceX': .5, 'faceY': .4},
         'locales': {'en': {'direction': 'ltr', 'display': font, 'body': font, 'captions': cap, 'outputName': 'pf-en'},
                     'fr': {'direction': 'ltr', 'display': font, 'body': font, 'captions': cap, 'outputName': 'pf-fr'}},
         'scenes': [
-            {'id': 'hook', 'start': 0, 'end': 1.5, 'kind': 'hook', 'presenter': 'full',
+            {'id': 'hook', 'start': 0, 'end': 6, 'kind': 'hook', 'presenter': 'full',
              'title': {'en': 'Salary trap', 'fr': 'Piège du salaire'}, 'kicker': 'THE SALARY TRAP'},
-            {'id': 'chart', 'start': 1.5, 'end': 4, 'kind': 'lineChart', 'presenter': 'circle',
+            {'id': 'chart', 'start': 6, 'end': 16, 'kind': 'lineChart', 'presenter': 'circle',
              'title': {'en': 'Lifestyle creep', 'fr': 'Inflation du train de vie'},
              'series': [{'label': {'en': 'Income', 'fr': 'Revenu'}, 'values': [0.1, 0.5], 'kind': 'area', 'color': 'blue', 'at': 0}],
              }],
@@ -74,7 +74,7 @@ class PremiumFinanceAuditTest(unittest.TestCase):
     def test_overlap_and_card_timing(self):
         p = base_project()
         p['scenes'][1]['start'] = 1.0
-        p['scenes'][0]['cards'] = [{'title': 'x', 'at': 5}]
+        p['scenes'][0]['cards'] = [{'title': 'x', 'at': 7}]
         errors = ' '.join(self.run_audit(p)['errors'])
         self.assertIn('overlaps', errors)
         self.assertIn('outside scene', errors)
@@ -86,6 +86,48 @@ class PremiumFinanceAuditTest(unittest.TestCase):
         errors = ' '.join(self.run_audit(p)['errors'])
         self.assertIn('missing media', errors)
         self.assertIn('non-portable', errors)
+
+    def test_exactly_five_second_hold_rejected(self):
+        p = base_project()
+        p['scenes'][0]['end'] = p['scenes'][1]['start'] = 5
+        self.assertTrue(any('strictly greater than 5' in e for e in self.run_audit(p)['errors']))
+
+    def test_transition_is_excluded_from_hold(self):
+        p = base_project()
+        p['scenes'][0]['end'] = p['scenes'][1]['start'] = 16 - 5 - 16 / 30
+        self.assertTrue(any('strictly greater than 5' in e for e in self.run_audit(p)['errors']))
+
+    def test_adjacent_same_mode_content_scenes_merge(self):
+        p = base_project()
+        second = copy.deepcopy(p['scenes'][1])
+        p['scenes'][1]['end'] = 8
+        second.update(id='next', start=8)
+        p['scenes'].append(second)
+        result = self.run_audit(p)
+        self.assertEqual(result['errors'], [])
+        self.assertEqual(len(result['presenterRuns']), 2)
+
+    def test_short_tail_rejected(self):
+        p = base_project()
+        p['scenes'][1]['end'] = 15
+        p['scenes'].append({'id': 'tail', 'start': 15, 'end': 16, 'kind': 'hook', 'presenter': 'full', 'title': 'End'})
+        self.assertTrue(any('strictly greater than 5' in e for e in self.run_audit(p)['errors']))
+
+    def test_card_and_low_circle_rejected(self):
+        p = base_project()
+        p['scenes'][1]['presenter'] = 'card'
+        self.assertTrue(any('card/none' in e for e in self.run_audit(p)['errors']))
+        p['scenes'][1]['presenter'] = 'circle'
+        p['scenes'][1]['presenterBox'] = {'x': 46, 'y': 430, 'w': 330, 'h': 330}
+        self.assertTrue(any('top-left' in e for e in self.run_audit(p)['errors']))
+
+    def test_short_source_single_mode_allowed_but_five_seconds_rejected(self):
+        p = base_project()
+        p['durationSeconds'] = 8
+        p['scenes'] = [dict(p['scenes'][0], end=8)]
+        self.assertEqual(self.run_audit(p)['errors'], [])
+        p['durationSeconds'] = p['scenes'][0]['end'] = 5
+        self.assertTrue(any('strictly greater than 5' in e for e in self.run_audit(p)['errors']))
 
     def test_localized_enumeration_covers_nested_fields(self):
         p = copy.deepcopy(base_project())

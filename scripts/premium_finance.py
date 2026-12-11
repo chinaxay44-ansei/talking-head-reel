@@ -126,7 +126,7 @@ def cmd_init(a) -> dict:
                            'body': font_spec(b_src, f'PFBody-{lang}'),
                            'displayScale': 0.88 if rtl else 1,
                            'captions': captions, 'outputName': f'premium-finance-{lang}-v1'}},
-        'scenes': [{'id': 'hook', 'start': 0, 'end': round(min(2.5, duration), 3), 'kind': 'hook', 'presenter': 'full',
+        'scenes': [{'id': 'hook', 'start': 0, 'end': round(duration, 3), 'kind': 'hook', 'presenter': 'full',
                     'title': 'TODO', 'kicker': 'TODO'}],
         'sounds': [],
         'cover': {'title': 'TODO', 'kicker': 'TODO', 'frameSeconds': round(min(1.0, duration / 2), 2)},
@@ -243,6 +243,54 @@ def media_paths(p: dict) -> list:
     return list(dict.fromkeys(out))
 
 
+def presenter_layout_runs(scenes, duration, fps, errors):
+    """Match Stage.tsx's 16-frame layout morph, merging unchanged layouts."""
+    if not all(isinstance(v, (int, float)) and math.isfinite(v) and v > 0 for v in (duration, fps)):
+        errors.append('invalid presenter timeline duration or fps')
+        return []
+    frame = lambda sec: math.floor(sec * fps + .5)
+    cursor, runs = 0, []
+    for s in scenes:
+        mode = s.get('presenter')
+        if mode not in ('full', 'circle'):
+            errors.append(f'{s.get("id")}: presenter must be full or top-left circle; card/none are not permitted')
+            continue
+        a, b = s.get('start'), s.get('end')
+        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (a, b)) or a < 0 or b <= a:
+            errors.append('invalid presenter scene interval')
+            continue
+        box = s.get('presenterBox') or {'x': 46, 'y': 60, 'w': 330, 'h': 330}
+        if mode == 'circle':
+            values = [box.get(k) for k in ('x', 'y', 'w', 'h')]
+            if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in values):
+                errors.append(f'{s.get("id")}: invalid circle presenterBox')
+                box = {'x': 46, 'y': 60, 'w': 330, 'h': 330}
+            elif not (0 <= box['x'] <= 160 and 0 <= box['y'] <= 200 and 220 <= min(box['w'], box['h']) <= 420):
+                errors.append(f'{s.get("id")}: circle must remain readable at the top-left')
+        start, end = frame(a), frame(b)
+        if start != cursor:
+            errors.append(f'presenter timeline gap or overlap at frame {cursor}')
+        key = (mode, tuple(box.get(k) for k in ('x', 'y')) + (min(box.get('w', 0), box.get('h', 0)),) if mode == 'circle' else '')
+        if runs and runs[-1]['key'] == key and runs[-1]['endFrame'] == start:
+            runs[-1]['endFrame'] = end
+        else:
+            runs.append({'mode': mode, 'key': key, 'startFrame': start, 'endFrame': end})
+        cursor = end
+    if cursor != math.ceil(duration * fps):
+        errors.append('presenter timeline must cover the full ending')
+    for i, run in enumerate(runs):
+        incoming = 0 if i == 0 and run['mode'] == 'full' else 16
+        stable = run['endFrame'] - run['startFrame'] - incoming
+        run.update(transitionFrames=incoming, stableFrames=stable, stableSeconds=stable / fps)
+        del run['key']
+        if stable <= 5 * fps:
+            errors.append(f'presenter {run["mode"]}: stable hold must be strictly greater than 5 seconds after the {incoming}-frame transition')
+    minimum = math.floor(5 * fps) + 1
+    if math.ceil(duration * fps) >= minimum * 2 + 16 and not {'full', 'circle'}.issubset({r['mode'] for r in runs}):
+        errors.append('video is long enough to include both full-screen and circle presenter layouts')
+    return runs
+
+
 def audit(root: Path) -> dict:
     p = json.loads((root / 'project.json').read_text(encoding='utf-8-sig'))
     errors, warnings = [], []
@@ -250,6 +298,7 @@ def audit(root: Path) -> dict:
         errors.append('project.json is not a premium-finance project')
         return {'errors': errors, 'warnings': warnings}
     dur = float(p['durationSeconds'])
+    runs = presenter_layout_runs(p.get('scenes', []), dur, p.get('fps'), errors)
     locales = list(p['locales'])
     if p.get('sourceLocale') not in locales:
         errors.append('sourceLocale missing from locales')
@@ -331,7 +380,7 @@ def audit(root: Path) -> dict:
     if len(locales) < 2:
         warnings.append('only one locale configured; the default delivery is source language + Chinese')
     return {'errors': errors, 'warnings': warnings, 'locales': report,
-            'scenes': len(p['scenes']), 'presenterHiddenSeconds': round(hidden, 2), 'status': p.get('status')}
+            'scenes': len(p['scenes']), 'presenterHiddenSeconds': round(hidden, 2), 'presenterRuns': runs, 'status': p.get('status')}
 
 
 def cmd_audit(a) -> dict:

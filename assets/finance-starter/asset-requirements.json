@@ -1,0 +1,15 @@
+{
+  "required": [
+    "assets/stock/lifestyle-spending.jpg",
+    "assets/stock/saving-growth.jpg",
+    "assets/stock/salary-office.jpg",
+    "assets/stock/property-assets.jpg",
+    "assets/stock/investment-market.jpg",
+    "assets/stock/budget-planning.mp4",
+    "assets/sfx/soft-click.wav",
+    "assets/sfx/soft-whoosh.wav",
+    "assets/stock/income-counting.mp4",
+    "assets/stock/wealth-time.jpg"
+  ],
+  "note": "Example topic assets are not bundled. Choose topic-relevant assets and update src/Finance.tsx plus this list before rendering."
+}

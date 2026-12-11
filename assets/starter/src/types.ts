@@ -37,7 +37,7 @@ export type SceneSpec = {
     trimBeforeSeconds?: number;
     loop?: boolean;
   };
-  emoji?: { src: string; x: number; y: number; size: number; at?: number }[];
+  emoji?: { identity: string; src: string; x: number; y: number; size: number; at?: number }[];
   customKey?: string;
 };
 export type Project = {
@@ -114,6 +114,9 @@ export function validateProject(p: Project): void {
       "Use a portable outputName containing only letters, digits, dot, dash and underscore.",
     );
   const ids = new Set<string>();
+  const emojiIds = new Set<string>();
+  const emojiFiles = new Set<string>();
+  const presenterRuns: {mode: string; start: number; end: number}[] = [];
   let previousEnd = 0;
   for (const s of p.scenes) {
     if (!s.id || ids.has(s.id))
@@ -195,6 +198,17 @@ export function validateProject(p: Project): void {
     }
     for (const emoji of s.emoji ?? []) {
       assetPath(emoji.src);
+      const supplied = emoji.identity?.trim().toLowerCase();
+      const raw = supplied && /[^\x00-\x7f]/.test(supplied)
+        ? Array.from(supplied).filter((part) => part.codePointAt(0) !== 0xfe0f).map((part) => part.codePointAt(0)!.toString(16)).join("_")
+        : supplied?.replace(/u\+/g, "").replace(/^emoji_u/, "").replace(/[-\s]+/g, "_");
+      const identity = raw && /^[0-9a-f]+(?:_[0-9a-f]+)*$/.test(raw)
+        ? raw.split("_").filter((part) => part !== "fe0f").map((part) => parseInt(part, 16).toString(16)).join("_")
+        : raw;
+      if (!identity || emojiIds.has(identity) || emojiFiles.has(emoji.src))
+        throw new Error("Each Emoji needs a unique identity and may appear only once per video.");
+      emojiIds.add(identity);
+      emojiFiles.add(emoji.src);
       if (
         ![emoji.x, emoji.y, emoji.size, emoji.at ?? 0].every(Number.isFinite) ||
         emoji.size <= 0 ||
@@ -202,7 +216,22 @@ export function validateProject(p: Project): void {
       )
         throw new Error("Invalid emoji geometry or delay.");
     }
+    const startFrame = Math.round(s.start * p.fps);
+    const endFrame = Math.round(s.end * p.fps);
+    const previousFrame = Math.round(previousEnd * p.fps);
+    if (startFrame !== previousFrame)
+      throw new Error("Presenter timeline must cover the video without gaps.");
+    const run = presenterRuns[presenterRuns.length - 1];
+    if (run && run.mode === s.presenter) run.end = endFrame;
+    else presenterRuns.push({mode: s.presenter, start: startFrame, end: endFrame});
     previousEnd = s.end;
+  }
+  if (!presenterRuns.length || Math.round(previousEnd * p.fps) !== Math.ceil(p.durationSeconds * p.fps))
+    throw new Error("Presenter timeline must include the full ending.");
+  for (const [i, run] of presenterRuns.entries()) {
+    const transitionFrames = i === 0 && run.mode === "full" ? 0 : 18;
+    if (run.end - run.start - transitionFrames <= 5 * p.fps)
+      throw new Error("Each full/avatar layout must remain stable for strictly more than 5 seconds, excluding the 18-frame transition.");
   }
   let lastCaptionEnd = 0;
   for (const c of p.captions) {

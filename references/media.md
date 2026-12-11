@@ -4,9 +4,7 @@
 
 ## 真实图片与视频
 
-**所有风格**的图片、视频、音效素材只从 Pixabay / Mixkit 获取；Noto 是独立的官方 Emoji 来源，RunningHub 用于 AI 生成。不使用其他素材网站。
-
-选择规则：只表达一种意象、没有精准要求的画面（阅读、上班、开会、城市、存钱等），直接用素材网原图；不易找到合格图、需要略微定制或需要抠图的物件，用 RunningHub 生成——要叠加在画面上的选透明底（`--background transparent --require-alpha`），整幅画面选非透明底。**不要从素材网下载图片再抠图。** 密度按 SKILL.md 包装前提：每30秒≥1段视频（最好2段）、≥5张图片，并多用 Emoji 贴纸。先用适当语种检索，查看候选缩略图/抽帧，按文案选图，禁止机械使用首条结果。Pixabay Key 由使用者在环境变量 `PIXABAY_API_KEY` 提供，不嵌入共享 Skill。
+所有风格的图片、真实视频及音效素材网站限 Pixabay / Mixkit；Noto 是独立的官方 Emoji 贴纸来源，必要字体与AI生成资产另按对应流程处理。普通意象先搜索并目视筛选，精准定制和需要透明物体的图片直接AI生成，不默认找图后抠图。素材密度及Emoji必需项见[共同包装要求](common-packaging-rules.md)。先用适当语种检索，查看候选缩略图/抽帧，按文案选图，禁止机械使用首条结果。Pixabay Key 由使用者在环境变量 `PIXABAY_API_KEY` 提供，不嵌入共享 Skill。
 
 ```sh
 python scripts/media_assets.py pixabay-search --query "saving coins" --kind photo --out work/candidates/saving.json
@@ -27,6 +25,8 @@ python scripts/media_assets.py inspect --file work/public/assets/stock/saving.jp
 
 ## Noto 动态 Emoji
 
+先为本片建立Emoji已用清单（规范化codepoint/identity、来源文件、唯一start/end区间），再按语义选图。同一个Emoji在一条成片中最多出现一次，不在不同场景重复挂载；GIF/Lottie/静态版本与重命名仍是同一个图案。选择替代Emoji后也要查重，不能全部回退为同一个🤑。正常动画循环只允许发生在这一个连续展示窗口内，见[共同要求](common-packaging-rules.md)。
+
 先读 [官方动画索引](https://googlefonts.github.io/noto-emoji-animation/data/api.json)，真实结构为 `icons[].codepoint`；不是每个普通 Unicode Emoji 都有动画。工具自动读取并缓存这个索引（24小时），再请求 Google 官方 CDN。
 
 ```sh
@@ -37,7 +37,7 @@ python scripts/media_assets.py noto --codepoint 1f4b0 --fallback 1f911 --format 
 
 实测 💰 (`1f4b0`) 不在官方动画索引中，其 Lottie URL 为404；🤑 (`1f911`) 的 GIF/Lottie 均可用。不要把“部分 Emoji 不存在”写成全部 Noto 无法访问。未给 `--fallback` 时，缺失将明确非零退出，不静默删成功文件；只有调用者明确选择的备用 codepoint 才尝试替换，结果报告 `requestedCodepoint` / `selectedCodepoint` / `fallbackUsed`。`--fallback` 可重复。支持 FE0F 变体正规化，保留 ZWJ 序列，不逐字符拆毁组合 Emoji。
 
-GIF 用 Remotion 帧同步动画组件，例如 `@remotion/gif`，不要用自由播放时钟的普通 `<img>` 作为动画。Lottie 需相同 Remotion 版本的 `@remotion/lottie`；缺包时用已验证 GIF 备选。保留本地文件，渲染时不依赖远端 CDN。
+GIF 用 Remotion 帧同步动画组件，例如 `@remotion/gif`，不要用自由播放时钟的普通 `<img>` 作为动画。Lottie 需相同 Remotion 版本的 `@remotion/lottie`；缺包时用已验证 GIF 备选，不伪装 JSON 已播放。保留本地文件，渲染时不依赖远端 CDN。
 
 ## 字幕与翻译
 
