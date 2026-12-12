@@ -14,7 +14,7 @@
 
 Claude Code 放入个人skills目录 `~/.claude/skills/talking-head-reel`（Windows 为 `%USERPROFILE%/.claude/skills/talking-head-reel`），新开对话后自动识别；其他agent放入其支持的skills目录，或直接指示agent读取SKILL.md并按其流程执行。不假设Claude具备内置生图；可用本包RunningHub客户端。命令中的`<skill>`是本文件父目录，不是原作者C盘路径。
 
-一次环境准备：Python3.10+、Node20.19+（starter engines还支持22.13+/24+）、npm、FFmpeg/ffprobe；`python -m pip install -r <skill>/scripts/requirements.txt`。准备工程后在项目里`npm ci`安装锁定版本。首次Remotion导出需要下载其匹配浏览器，缓存/渲染临时文件选工作盘。
+一次环境准备：Python3.10+、Node20.19+（starter engines还支持22.13+/24+）、npm、FFmpeg/ffprobe；`python -m pip install -r <skill>/scripts/requirements.txt`。准备工程后优先按[共享依赖规则](shared-workspace.md)复用兼容环境；未链接时可在项目里`npm ci`安装锁定版本。首次Remotion导出需要下载其匹配浏览器，缓存/渲染临时文件选工作盘。
 
 通过环境变量设置`GROQ_API_KEY`和`DEEPGRAM_API_KEY`。字幕识别优先使用Groq，失败或未配置时尝试Deepgram。RunningHub和Pixabay分别使用`RUNNINGHUB_API_KEY`、`PIXABAY_API_KEY`。仓库不包含API Key；不要将密钥提交到公开仓库。
 
@@ -27,4 +27,4 @@ Claude Code 放入个人skills目录 `~/.claude/skills/talking-head-reel`（Wind
 - scripts：视频音频提取、Groq/Deepgram字幕识别、项目准备、字体/输入检查、审查、素材获取、字幕导入、RunningHub恢复客户端。
 - tests：无需Key/付费服务的单元测试。
 
-安装文件应是小型可分享包；依赖、用户视频、生成结果、缓存和交付成片都留在新工程。把Skill单独搬到新目录后执行doctor/prepare与npm ci，以此验证迁移，不链接原工程node_modules。
+安装文件应是小型可分享包；用户视频、生成结果和交付成片留在独立工程；依赖和缓存可按共享规则放在工作盘。把Skill单独搬到新目录后执行doctor/prepare与npm ci，以此验证迁移，不链接原工程node_modules。

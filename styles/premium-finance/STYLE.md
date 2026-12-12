@@ -6,6 +6,8 @@
 
 参考截图在 [reference/](reference/)，逐张拆解见 [参考分析](reference-analysis.md)。复刻的是版式与动效语法，人物与画面内容按每条新视频重新制作。
 
+依赖按[共享依赖规则](../../references/shared-workspace.md)复用兼容 profile，或在未链接工程独立安装。
+
 工程模板：`assets/premium-finance/`（Remotion 4.0.549，独立于 `assets/starter`）。
 工具脚本：`scripts/premium_finance.py`（init / add-locale / audit / sfx）。
 

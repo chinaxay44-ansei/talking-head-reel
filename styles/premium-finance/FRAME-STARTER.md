@@ -28,7 +28,7 @@ TTC字库可传`--font-index`。脚本验证视频及两轨SRT、字体字幕覆
 
 **必须按新文案改写`src/FinancePlan.ts`的全部镜头时间、标题与标签，检查`Finance.tsx`中局部文字及图形逻辑，并准备`asset-requirements.json`中列出的真实素材或改成新素材路径。** 本次“收入/消费/财富”的论点是示例，不是所有新片的固定叙事。首次草稿仍是draft且缺少配套实拍/提示音，不能声称可直接成片；导出命令会列出缺失文件。
 
-在新工程`npm ci`，运行`npm run check`和`npm run dev`。Composition为`FinanceArabic`/`FinanceChinese`，封面为`FinanceCoverArabic`/`FinanceCoverChinese`。两种语言独立字幕与视觉文字，共用原声与时间轴。修改后检查全片语义、每场景中部与切换中点、人脸裁切、最长阿文与中文、公式逻辑、素材接缝及结尾。
+按[共享依赖规则](../../references/shared-workspace.md)复用兼容依赖，或在未链接的新工程执行`npm ci`，运行`npm run check`和`npm run dev`。Composition为`FinanceArabic`/`FinanceChinese`，封面为`FinanceCoverArabic`/`FinanceCoverChinese`。两种语言独立字幕与视觉文字，共用原声与时间轴。修改后检查全片语义、每场景中部与切换中点、人脸裁切、最长阿文与中文、公式逻辑、素材接缝及结尾。
 
 当前starter已同步v2的单实例OffthreadVideo、按源帧率合成、全屏/左上圆头像切换、大字和三种Emoji。案例已完成阿语/中文两条1080×1920、25fps、819帧导出与解码检查；前30秒实际展示6张图片、2段实拍。最后2.76秒CTA展示1张图片，未额外插入第三段实拍，QA已披露。连续帧抽检范围见案例诊断记录，不把样本通过等同于全片逐帧精确确认。风格审美仍待用户反馈，且新视频仍需重新分镜、选素材和验收。
 

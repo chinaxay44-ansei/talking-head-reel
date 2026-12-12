@@ -1,6 +1,6 @@
 # Remotion 工程骨架与定制边界
 
-`assets/starter/` 是从已验证作品提取的工程骨架，依赖固定为 Remotion 4.0.549、React 19.3.1；附 `package-lock.json`，在新机器运行 `npm ci`。未携带 node_modules、浏览器、用户真人视频、密钥、原模板运行器或本机字体路径。
+`assets/starter/` 是从已验证作品提取的工程骨架，依赖固定为 Remotion 4.0.549、React 19.3.1；附 `package-lock.json`，在新机器按[共享依赖规则](shared-workspace.md)复用兼容依赖或运行 `npm ci`。未携带 node_modules、浏览器、用户真人视频、密钥、原模板运行器或本机字体路径。
 
 骨架项目初始 `status: "draft"`，且缺少口播视频。它不会假装是一条可交付成片。导入媒体和字幕、按文案完成定制、检查素材密度与画面之后才设置为 `ready`。
 
@@ -8,8 +8,9 @@
 
 工程以根目录 `project.json` 为唯一时序/文字输入；所有 `src` 都是相对 `public/` 的本地路径。禁止绝对路径、远端 URL、`..`。复制媒体入 `public/assets/`，不引用同事电脑的工作盘或下载目录。
 
+先按[共享依赖规则](shared-workspace.md)链接兼容 profile；若无兼容 profile 且工程没有链接，才执行 `npm ci`。已链接时禁止执行该命令。
+
 ```text
-npm ci
 npm run check
 npm run dev
 node scripts/render.mjs review --frame=300
