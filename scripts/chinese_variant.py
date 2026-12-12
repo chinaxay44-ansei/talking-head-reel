@@ -33,7 +33,7 @@ def create(project, mapping, translated, duration):
     if missing or extra: raise ValueError(f'Translation mapping incomplete or stale; missing={missing}, extra={extra}')
     for path,parent,key in fields: parent[key]=mapping[path]
     captions.validate(translated,duration_ms=duration*1000)
-    p.update({'captions':translated,'language':'zh-CN','direction':'ltr','status':'draft','outputName':'reel-zh'})
+    p.update({'captions':translated,'language':'zh-CN','direction':'ltr','status':'draft','outputName':f"{project.get('outputName','reel')}_中文"})
     return p
 
 def main():

@@ -267,7 +267,7 @@ export function validateProject(p: Project): void {
     if (!PATH_OK.test(src) || src.includes("..")) fail(`media path must be public-relative under assets/: ${src}`);
   for (const [code, l] of Object.entries(p.locales)) {
     if (!/^[a-zA-Z0-9-]+$/.test(code)) fail(`bad locale code ${code}`);
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(l.outputName)) fail(`bad outputName for ${code}`);
+    if (!l.outputName?.trim() || /[<>:"/\\|?*\u0000-\u001f]/u.test(l.outputName) || /[. ]$/.test(l.outputName)) fail(`bad outputName for ${code}`);
     let last = 0;
     l.captions.forEach((c, i) => {
       if (!c.text.trim()) fail(`${code} caption ${i + 1} empty`);

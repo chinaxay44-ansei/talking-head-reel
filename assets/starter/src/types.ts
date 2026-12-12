@@ -120,9 +120,9 @@ export function validateProject(p: Project): void {
   assetPath(p.speaker.src);
   if (p.speaker.voiceSrc) assetPath(p.speaker.voiceSrc);
   if (p.font.src) assetPath(p.font.src);
-  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(p.outputName))
+  if (!p.outputName?.trim() || /[<>:"/\\|?*\u0000-\u001f]/u.test(p.outputName) || /[. ]$/.test(p.outputName))
     throw new Error(
-      "Use a portable outputName containing only letters, digits, dot, dash and underscore.",
+      "Use a portable outputName (no path separators or reserved characters), e.g. <video name>_包装后.",
     );
   const ids = new Set<string>();
   const emojiIds = new Set<string>();

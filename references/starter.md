@@ -34,7 +34,7 @@ npm run cover                               # 封面
   ],
   "paperBreaks": [18.7],
   "cover": {"title":"醒目标题","accent":"关键词","frameSeconds":4},
-  "outputName": "reel-v1"
+  "outputName": "原视频名_包装后"
 }
 ```
 

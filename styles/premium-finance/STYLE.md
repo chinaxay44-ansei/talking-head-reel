@@ -32,7 +32,7 @@
 4. **分镜**：先写语义分镜表（时间、口播、论点关系、选用的场景种类、人物状态、素材、音效），再写入 `project.json.scenes`（推荐用一个 `storyboard.py` 生成，便于复现）。
 5. **素材**：信息卡配图优先 RunningHub 生成“纯黑背景、暖金轮廓光的商业静物”（见下文提示词模板），与卡片暗底融合；实拍B-roll从Pixabay检索并抽帧确认；音效用 `premium_finance.py sfx` 合成（无第三方版权）。全部记录到 `public/assets/*/sources.json`。
 6. **预览**：`npm run dev`，或 `node scripts/review.mjs --mids` 批量抽帧；`premium_finance.py audit` 可快速查缺译文、缺字形。
-7. **导出**：`status` 改为 `ready` 后 `npm run render`（逐个locale导出 `Reel-<locale>`）和 `npm run cover`。文件按 `locales.<code>.outputName` 命名，不覆盖旧版本。
+7. **导出**：`status` 改为 `ready` 后 `npm run render`（逐个locale导出 `Reel-<locale>`）和 `npm run cover`。文件名是 `<原视频名>_包装后`（中文版加 `_中文`），封面加 `_封面`，不覆盖旧版本。
 
 ## 2. 画面规格（1080×1920）
 

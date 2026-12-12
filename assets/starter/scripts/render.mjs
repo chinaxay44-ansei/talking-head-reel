@@ -19,7 +19,7 @@ if (
   throw new Error(
     "Project is draft. Finish semantic design and QA before setting status=ready. For explicit review only, pass --allow-draft.",
   );
-if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(p.outputName))
+if (typeof p.outputName !== "string" || !p.outputName.trim() || /[<>:"/\\|?*\u0000-\u001f]/u.test(p.outputName) || /[. ]$/.test(p.outputName))
   throw new Error("Invalid outputName.");
 const temp = process.env.REEL_TEMP_DIR
   ? path.resolve(process.env.REEL_TEMP_DIR)
@@ -29,7 +29,7 @@ const out = path.join(root, "out");
 mkdirSync(out, { recursive: true });
 const stem =
   mode === "cover"
-    ? `${p.outputName}-cover`
+    ? `${p.outputName}_封面`
     : mode === "review"
       ? `${p.outputName}-review`
       : `${p.outputName}`;

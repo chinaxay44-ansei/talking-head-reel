@@ -109,7 +109,7 @@ def prepare(args) -> Path:
     project={'schemaVersion':1,'status':'draft','durationSeconds':duration,'fps':args.fps,'width':1080,'height':1920,
              'language':args.language,'direction':direction,'font':{'family':'ReelInput','src':'assets/fonts/'+font_name,'weight':'100 900'},
              'speaker':speaker,'captions':captions,'scenes':scenes,'paperBreaks':[],'sounds':[],
-             'cover':{'title':'','accent':'','frameSeconds':min(1,duration/2)},'outputName':'reel-v1'}
+             'cover':{'title':'','accent':'','frameSeconds':min(1,duration/2)},'outputName':f'{video.stem}_包装后'}
     if speech:
         project['speech']=speech
     (target/'project.json').write_text(json.dumps(project,ensure_ascii=False,indent=2),encoding='utf-8')

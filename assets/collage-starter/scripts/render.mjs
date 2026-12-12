@@ -14,6 +14,10 @@ for (const f of files) {
   if (!resolved.startsWith(root+path.sep) || !existsSync(resolved)) throw new Error('Missing or invalid asset: '+f);
 }
 const binary=path.resolve('node_modules/.bin', process.platform==='win32'?'remotion.cmd':'remotion');
-const result=spawnSync(binary,['render',lang==='ar'?'CollageArabic':'CollageChinese',`out/collage-${lang}.mp4`,'--codec=h264','--crf=18'],{stdio:'inherit',shell:process.platform==='win32'});
+const base=(data.outputName||'collage')+(lang==='zh'?'_中文':'');
+if (/[<>:"/\\|?*\u0000-\u001f]/u.test(base)) throw new Error('Invalid outputName: '+base);
+let output=`out/${base}.mp4`, n=2;
+while (existsSync(output)) output=`out/${base}-v${n++}.mp4`;
+const result=spawnSync(binary,['render',lang==='ar'?'CollageArabic':'CollageChinese',output,'--codec=h264','--crf=18'],{stdio:'inherit',shell:process.platform==='win32'});
 if (result.error) throw result.error;
 process.exit(result.status??1);

@@ -26,7 +26,7 @@ const concurrency = Number(opt("concurrency") ?? 4);
 
 for (const locale of locales) {
   const name = p.locales[locale].outputName;
-  const stem = mode === "cover" ? `${name}-cover` : mode === "review" ? `${name}-f${frame}` : name;
+  const stem = mode === "cover" ? `${name}_封面` : mode === "review" ? `${name}-f${frame}` : name;
   const ext = mode === "video" ? ".mp4" : ".jpg";
   let output = path.join(outDir, stem + ext);
   let n = 2;

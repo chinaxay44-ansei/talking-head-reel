@@ -97,7 +97,5 @@ p['sounds'] = ([{'src': W, 'start': s, 'volume': 0.13} for s in (1.45, 4.7, 10.8
 p['cover'] = {'title': L('高薪 ≠ 财富', 'راتب عالٍ ≠ ثروة'), 'accent': L('你能留下多少？', 'كم يبقى لك؟'),
               'kicker': 'SALARY IS NOT WEALTH', 'frameSeconds': 12.0}
 p['locales']['ar']['displayScale'] = 0.88
-p['locales']['ar']['outputName'] = 'premium-finance-ar-v1'
-p['locales']['zh-CN']['outputName'] = 'premium-finance-zh-v1'
 json.dump(p, open(P, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 print('ok')

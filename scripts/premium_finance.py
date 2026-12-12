@@ -126,7 +126,7 @@ def cmd_init(a) -> dict:
                            'display': font_spec(d_src, f'PFDisplay-{lang}'),
                            'body': font_spec(b_src, f'PFBody-{lang}'),
                            'displayScale': 0.88 if rtl else 1,
-                           'captions': captions, 'outputName': f'premium-finance-{lang}-v1'}},
+                           'captions': captions, 'outputName': f'{video.stem}_包装后'}},
         'scenes': [{'id': 'hook', 'start': 0, 'end': round(duration, 3), 'kind': 'hook', 'presenter': 'full',
                     'title': 'TODO', 'kicker': 'TODO'}],
         'sounds': [],
@@ -161,7 +161,7 @@ def cmd_add_locale(a) -> dict:
         'body': font_spec(b_src, f'PFBody-{a.locale}'),
         'displayScale': a.display_scale,
         'captions': captions,
-        'outputName': f'premium-finance-{a.locale}-v1',
+        'outputName': f"{project['locales'][project['sourceLocale']]['outputName']}_{'中文' if a.locale.startswith('zh') else a.locale}",
     }
     shutil.copy2(Path(a.srt).resolve(), public / 'assets' / 'input' / f'captions.{a.locale}.srt')
     pj.write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding='utf-8')

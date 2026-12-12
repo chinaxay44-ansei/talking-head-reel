@@ -41,4 +41,4 @@ python <skill>/scripts/chinese_variant.py create --project <源语言工程> --m
 
 - 字体默认用包内的 Noto Sans SC。
 - `CustomGraphic.tsx` 和图片里的文字要手动翻译。
-- 中文版要按语义重新换行，`outputName` 要和原版不同。
+- 中文版要按语义重新换行；`outputName` 会自动加 `_中文`。

@@ -20,7 +20,7 @@ description: 把用户提供的真人或已有数字人口播视频，按指定�
 4. **素材**：先为本片定一条统一的视觉提示词，再按[素材](references/media.md)和 [RunningHub](references/runninghub.md) 生成或搜索图片、实拍、音乐、Emoji。
 5. **制作**：按所选风格的 STYLE.md 建工程并制作，遵守[共同包装规则](references/common-packaging-rules.md)。制作细节见[制作流程](references/workflow.md)。
 6. **对照参考打磨**：渲染后运行 `scripts/visual_review.py`，把成片和风格参考并排看，画面空、质感弱、字小的地方继续改。
-7. **交付**：MP4、SRT、封面和可编辑工程，列出完整路径。
+7. **交付**：MP4、SRT、封面和可编辑工程，列出完整路径。成片命名 `<原视频名>_包装后.mp4`，封面 `<原视频名>_包装后_封面.jpg`，不加风格名。
 
 ## 核心要求速览
 

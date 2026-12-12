@@ -9,6 +9,7 @@
 
 | 字段 | 内容 |
 |---|---|
+| `outputName` | `<原视频名>_包装后`；导出 `out/<outputName>.mp4`，中文版加 `_中文` |
 | `presenter` | 视频路径（相对 `public`） |
 | `duration` / `fps` | 按源片设置 |
 | `presenterSegments` | 无缝覆盖全片，`mode` 为 `full` 或 `avatar` |
