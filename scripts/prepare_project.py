@@ -61,6 +61,7 @@ def prepare(args) -> Path:
         raise ValueError('SRT contains no usable captions.')
     if max(c['endMs'] for c in captions) > duration*1000+100:
         raise ValueError('SRT extends beyond the source video. Check offsets before packaging.')
+    speech=module.load_speech(Path(args.speech).expanduser().resolve(),duration*1000) if args.speech else None
     font=Path(args.font).expanduser().resolve() if args.font else BASE/'assets'/'starter'/'public'/'assets'/'fonts'/'Alexandria-Variable.ttf'
     if not font.is_file():
         raise ValueError('Font file missing. Supply --font <full-font.ttf|otf|woff2>.')
@@ -97,7 +98,7 @@ def prepare(args) -> Path:
     else:
         shutil.copy2(font,font_target)
     speaker={'src':speaker_src,'sourceWidth':int(stream['width']),'sourceHeight':int(stream['height']),
-             'avatar':{'x':64,'y':112,'size':300,'focusX':.5,'focusY':.40}}
+             'avatar':{'x':110,'y':290,'size':260,'focusX':.5,'focusY':.40}}
     if audio:
         speaker['voiceSrc']=copy_input(audio,public,'voice')
     direction='rtl' if args.language.split('-')[0] in ('ar','fa','ur','he') else 'ltr'
@@ -109,10 +110,12 @@ def prepare(args) -> Path:
              'language':args.language,'direction':direction,'font':{'family':'ReelInput','src':'assets/fonts/'+font_name,'weight':'100 900'},
              'speaker':speaker,'captions':captions,'scenes':scenes,'paperBreaks':[],'sounds':[],
              'cover':{'title':'','accent':'','frameSeconds':min(1,duration/2)},'outputName':'reel-v1'}
+    if speech:
+        project['speech']=speech
     (target/'project.json').write_text(json.dumps(project,ensure_ascii=False,indent=2),encoding='utf-8')
     input_record={'video':{'file':speaker_src,'sha256':sha256(video)},'subtitles':{'file':subtitle_src,'sha256':sha256(srt)},
                   'durationSeconds':duration,'sourceWidth':stream['width'],'sourceHeight':stream['height'],
-                  'captionTiming':'original SRT; no inferred word timestamps','stage':'draft; scene design and media selection required'}
+                  'captionTiming':'original SRT sentence times'+('; ASR word timings in project.speech drive word-by-word reveal (approximate after AI correction)' if speech else '; no word timings (proportional reveal)'),'stage':'draft; scene design and media selection required'}
     (target/'input-record.json').write_text(json.dumps(input_record,ensure_ascii=False,indent=2),encoding='utf-8')
     return target
 
@@ -123,6 +126,7 @@ def main():
     parser.add_argument('--destination',required=True)
     parser.add_argument('--language',required=True)
     parser.add_argument('--voice')
+    parser.add_argument('--speech',help='speech-timing.json from transcribe_video.py (word-by-word captions)')
     parser.add_argument('--font')
     parser.add_argument('--font-index',type=int,default=0)
     parser.add_argument('--fps',type=int,choices=[25,30,50,60],default=30)

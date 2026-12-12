@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Video } from "@remotion/media";
 import { C, prog, useLocale } from "./theme";
 import type { Box, PresenterMode, Project, SceneSpec } from "./types";
+import { Vignette, WordCaption, cameraScale, gradeFilter, planCamera, runsWhere } from "./fx/reelfx";
 
 type State = { x: number; y: number; w: number; h: number; r: number; o: number; border: number; glow: number };
 
@@ -64,7 +65,21 @@ export const Presenter: React.FC = () => {
   const frame = useCurrentFrame();
   const { project: p } = useLocale();
   const s = presenterState(p, frame);
-  const { sourceWidth: sw, sourceHeight: sh, faceX, faceY } = p.speaker;
+  const { sourceWidth: sw, sourceHeight: sh, faceX, faceY, camera } = p.speaker;
+  // Punch-in shots are planned over stable full-screen frames, cued by source-language sentence starts
+  // so every locale gets the identical camera.
+  const shots = useMemo(() => {
+    const total = Math.ceil(p.durationSeconds * p.fps);
+    const cues = (p.locales[p.sourceLocale] ?? Object.values(p.locales)[0])?.captions ?? [];
+    return planCamera({
+      fps: p.fps,
+      fullRuns: runsWhere(total, (f) => presenterState(p, f).w >= 1079.5),
+      cueMs: cues.map((c) => c.startMs),
+      camera,
+    });
+  }, [p, camera]);
+  const fullness = Math.max(0, Math.min(1, (s.w - 260) / (1080 - 260)));
+  const zoom = 1 + (cameraScale(shots, frame, camera) - 1) * fullness;
   const scale = Math.max(s.w / sw, s.h / sh);
   const vw = sw * scale;
   const vh = sh * scale;
@@ -89,12 +104,23 @@ export const Presenter: React.FC = () => {
         boxShadow: `0 0 ${26 * s.glow}px rgba(220,232,255,${0.42 * s.glow}), 0 24px 70px rgba(0,0,0,${0.7 * Math.min(1, s.border)})`,
       }}
     >
-      <Video
-        name="Continuous presenter (original voice)"
-        src={staticFile(p.speaker.src)}
-        objectFit="fill"
-        style={{ position: "absolute", left, top, width: vw, height: vh }}
-      />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          transform: `scale(${zoom})`,
+          // Zoom around the face so it stays put inside the safe zone.
+          transformOrigin: `${left + faceX * vw}px ${top + faceY * vh}px`,
+        }}
+      >
+        <Video
+          name="Continuous presenter (original voice)"
+          src={staticFile(p.speaker.src)}
+          objectFit="fill"
+          style={{ position: "absolute", left, top, width: vw, height: vh, filter: gradeFilter(camera) }}
+        />
+      </div>
+      <Vignette camera={camera} amount={fullness} />
     </div>
   );
 };
@@ -144,14 +170,20 @@ export const Backdrop: React.FC = () => {
   );
 };
 
+// 8-direction dark outline + soft halo: readable over bright shirts/walls as well as the dark backdrop.
+const OUTLINE = [
+  ...[[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].map(([x, y]) => `${x}px ${y}px 0 rgba(0,0,0,.92)`),
+  "0 4px 10px rgba(0,0,0,.8)",
+  "0 0 26px rgba(0,0,0,.55)",
+].join(", ");
+
 export const Captions: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { l, dir, locale } = useLocale();
+  const { l, dir, locale, project: p } = useLocale();
   const ms = (frame / fps) * 1000;
   const c = l.captions.find((x) => ms >= x.startMs && ms < x.endMs);
   if (!c) return null;
-  const k = prog(frame, Math.round((c.startMs / 1000) * fps), 5);
   return (
     <div
       style={{
@@ -159,31 +191,30 @@ export const Captions: React.FC = () => {
         zIndex: 60,
         left: 100,
         right: 150,
-        top: 1418,
+        top: 1400,
         display: "flex",
         justifyContent: "center",
-        opacity: k,
-        transform: `translateY(${(1 - k) * 8}px)`,
       }}
     >
-      <div
+      <WordCaption
+        caption={c}
+        timeMs={ms}
+        fps={fps}
         dir={dir}
         lang={locale}
-        style={{
+        speech={p.speech}
+        look={{
           fontFamily: l.body.family,
-          fontWeight: 700,
-          fontSize: dir === "rtl" ? 54 : 58,
-          lineHeight: 1.42,
-          letterSpacing: dir === "rtl" ? 0 : "0.04em",
-          color: "#fff",
-          textAlign: "center",
-          whiteSpace: "pre-line",
-          textShadow: "0 2px 3px rgba(0,0,0,.95), 0 0 18px rgba(0,0,0,.75), 0 0 2px #000",
+          fontSize: dir === "rtl" ? 60 : 66,
+          fontWeight: 800,
+          color: C.text,
+          upcoming: "rgba(238,241,245,.62)",
+          accent: C.cream,
+          textShadow: OUTLINE,
+          lineHeight: 1.36,
           maxWidth: 830,
         }}
-      >
-        {c.text}
-      </div>
+      />
     </div>
   );
 };

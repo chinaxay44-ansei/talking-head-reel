@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lossless SRT import and caption validation; no inferred word timings."""
+"""Lossless SRT import and caption validation. `**word**` marks emphasis keywords; word timings come from speech-timing.json."""
 from __future__ import annotations
 
 import argparse
@@ -52,6 +52,10 @@ def validate(captions, duration_ms=None, allow_overlap=False):
             raise CaptionError(f"Caption {i}: out of order or overlapping previous caption.")
         if duration_ms is not None and b > duration_ms + 1:
             raise CaptionError(f"Caption {i}: extends past media duration.")
+        emphasis = c.get("emphasis")
+        if emphasis is not None:
+            if not isinstance(emphasis, list) or any(not isinstance(e, str) or not e.strip() or e not in c["text"] for e in emphasis):
+                raise CaptionError(f"Caption {i}: emphasis must be a list of non-empty substrings of its text.")
         # Repeated phrases can be intentional. Surface them for review, do not delete.
         if c["text"] in seen:
             duplicates.append({"first": seen[c["text"]], "again": i, "text": c["text"]})
@@ -60,6 +64,44 @@ def validate(captions, duration_ms=None, allow_overlap=False):
         previous = (a, b)
     return {"count": len(captions), "endMs": captions[-1]["endMs"], "repeatedTextForReview": duplicates,
             "timing": "sentence boundaries only; no word timings inferred"}
+
+
+def load_speech(path, duration_ms=None):
+    """Load speech-timing.json (ASR word timings) for word-by-word captions; returns [{text,startMs,endMs}]."""
+    data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    if not isinstance(data, list) or not data:
+        raise CaptionError("speech timing must be a nonempty array of {startMs,endMs}.")
+    out, last = [], -1
+    for i, w in enumerate(data, 1):
+        if not isinstance(w, dict):
+            raise CaptionError(f"Speech word {i}: expected object.")
+        a, b = w.get("startMs"), w.get("endMs")
+        if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            raise CaptionError(f"Speech word {i}: startMs/endMs must be numbers.")
+        if a < 0 or b < a or a < last:
+            raise CaptionError(f"Speech word {i}: timings must be ordered and non-negative.")
+        if duration_ms is not None and a > duration_ms + 1:
+            raise CaptionError(f"Speech word {i}: starts after media end.")
+        last = a
+        item = {"startMs": int(round(a)), "endMs": int(round(b))}
+        if isinstance(w.get("text"), str):
+            item["text"] = w["text"]
+        out.append(item)
+    return out
+
+
+EMPHASIS = re.compile(r"\*\*(.+?)\*\*", re.S)
+
+
+def _split_emphasis(text, index):
+    """`**keyword**` in an SRT line marks an emphasis keyword; markers are removed from the text."""
+    found = [m.strip() for m in EMPHASIS.findall(text)]
+    clean = EMPHASIS.sub(lambda m: m.group(1), text)
+    if "**" in clean:
+        raise CaptionError(f"SRT block {index}: unbalanced ** emphasis marker.")
+    if any(not f or "\n" in f for f in found):
+        raise CaptionError(f"SRT block {index}: emphasis must be non-empty and on one line.")
+    return clean, list(dict.fromkeys(found))
 
 
 def parse_srt(text):
@@ -76,10 +118,12 @@ def parse_srt(text):
         if not match:
             raise CaptionError(f"SRT block {i}: malformed timestamp.")
         a, b = _milliseconds(match.groups()[:4]), _milliseconds(match.groups()[4:])
-        caption_text = "\n".join(lines[1:])
+        caption_text, emphasis = _split_emphasis("\n".join(lines[1:]), i)
         _text_check(caption_text, i)
-        captions.append({"text": caption_text, "startMs": a, "endMs": b,
-                         "timestampMs": None, "confidence": None})
+        item = {"text": caption_text, "startMs": a, "endMs": b, "timestampMs": None, "confidence": None}
+        if emphasis:
+            item["emphasis"] = emphasis
+        captions.append(item)
     validate(captions)
     return captions
 

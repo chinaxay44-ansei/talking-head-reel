@@ -12,7 +12,7 @@
 |---|---|
 | **突破边界** / Break Boundaries | 暖白纸面、钴蓝大字、朱红划线、动态撕边，人物左上角圆形头像 |
 | **高级财经风** / 财经风 / 小Lin说风格 / Premium Finance | 深色电影感底、银色金属标题、发光信息卡、传导链、面积图/柱状图、实拍横条 |
-| **拼贴风** / 拼贴剪纸 / Collage Cutout | 复古报纸、撕纸边、半调图像和独立的大幅剪贴主体；实验风格，提供可编辑 Remotion 骨架，需按新视频重新创作 |
+| **拼贴风** / 拼贴剪纸 / Collage Cutout | 复古报纸、撕纸边、半调图像和独立的大幅剪贴主体 |
 
 风格目录与各自规则见 [styles/index.md](styles/index.md)。
 
@@ -31,7 +31,15 @@
 8. **图片为本片重新准备**：按成片中实际出现的不同图片计数，示例工程图片最多20%，至少80%依据本次文案重新生成或从Pixabay/Mixkit新搜索。记录来源和使用时间。
 9. **重要内容进入安全区**：1080×1920默认左右分别留100/150px、上下各留约14%（约270px）；以目标平台实际界面预览为准。全屏→头像可平滑缩小，头像→全屏直接硬切。
 
-2026-12-11更新已加入模板运行时检查和审查脚本。详细规则见[共同包装要求](references/common-packaging-rules.md)。高级财经风保留单工程多语言工具，并新增[阿语/中文帧同步模板](styles/premium-finance/FRAME-STARTER.md)：独立人物布局计划、唯一Emoji时间窗、OffthreadVideo和按源帧率制作。历史视频文件没有在本次更新中重新导出。
+详细规则见[共同包装要求](references/common-packaging-rules.md)。
+
+**三种风格都内置了：**
+- 逐词点亮字幕，SRT 里用 `**词**` 标重点词。
+- 全屏口播的推近切镜头和调色。
+- 背景音乐，说话时自动压低。
+- 图片带 Ken Burns 缓推。
+
+实现集中在各模板的 `src/fx/reelfx.tsx`。打磨时可以用 `scripts/visual_review.py` 生成联系表，和参考图并排比较。
 
 ## 快速上手（5 步）
 
@@ -187,6 +195,7 @@ AI 生成透明底贴纸。
 
 - 突破边界：`scripts/prepare_project.py`，见 [references/starter.md](references/starter.md)。
 - 高级财经风：`scripts/premium_finance.py init / add-locale / audit`，见 [styles/premium-finance/STYLE.md](styles/premium-finance/STYLE.md)。
+- 拼贴风：复制 `assets/collage-starter`，见 [styles/collage/STYLE.md](styles/collage/STYLE.md)。
 
 ## 常见问题
 
@@ -205,9 +214,9 @@ AI 生成透明底贴纸。
 | 路径 | 内容 |
 |---|---|
 | [SKILL.md](SKILL.md) | AI 读取的总入口：必要输入、共同包装前提、通用工作流 |
-| [styles/](styles/) | 风格目录；每个风格的规则、参考图、字体、示例素材和验证记录 |
-| [references/](references/) | 字幕识别、双语交付、素材、RunningHub、安装等通用说明 |
-| `assets/starter/`、`assets/premium-finance/` | 两种风格的 Remotion 工程模板（锁定 Remotion 4.0.549） |
+| [styles/](styles/) | 风格目录；每个风格的规则、参考图、字体和示例素材 |
+| [references/](references/) | 工作流、字幕识别、素材、RunningHub、安装等通用说明 |
+| `assets/starter/`、`assets/premium-finance/`、`assets/collage-starter/` | 三种风格的 Remotion 工程模板（锁定 Remotion 4.0.549） |
 | `scripts/` | 字幕识别、建工程、审查、素材下载、Emoji、AI 生图等工具 |
 | `tests/` | 不需要 Key 和付费服务的单元测试 |
 
@@ -217,4 +226,4 @@ AI 生成透明底贴纸。
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
-已验证的环境和范围见 [references/validation.md](references/validation.md) 与 [styles/premium-finance/validation.md](styles/premium-finance/validation.md)。仓库不包含原始口播视频、模型权重、API Key 或 `node_modules`。
+仓库不包含原始口播视频、模型权重、API Key 或 `node_modules`。

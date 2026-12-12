@@ -39,7 +39,7 @@ def create(project, mapping, translated, duration):
 def main():
     parser=argparse.ArgumentParser(description=__doc__); sub=parser.add_subparsers(dest='command',required=True)
     e=sub.add_parser('extract'); e.add_argument('--project',required=True); e.add_argument('--out',required=True)
-    c=sub.add_parser('create'); c.add_argument('--project',required=True); c.add_argument('--mapping',required=True); c.add_argument('--srt',required=True); c.add_argument('--font',required=True); c.add_argument('--font-index',type=int,default=0); c.add_argument('--destination',required=True)
+    c=sub.add_parser('create'); c.add_argument('--project',required=True); c.add_argument('--mapping',required=True); c.add_argument('--srt',required=True); c.add_argument('--font',default=str(BASE.parent/'styles'/'premium-finance'/'fonts'/'NotoSansSC.ttf'),help='Chinese font (default: bundled Noto Sans SC variable, OFL)'); c.add_argument('--font-index',type=int,default=0); c.add_argument('--destination',required=True)
     args=parser.parse_args(); root=Path(args.project).resolve(); project=json.loads((root/'project.json').read_text(encoding='utf-8-sig'))
     if args.command=='extract':
         out=Path(args.out).resolve()

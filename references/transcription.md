@@ -1,20 +1,24 @@
-# 识别字幕与 AI 校正
-
-用户提供一个已有数字人/真人口播视频即可。使用者上传视频即表示授权为识别字幕向所选第三方API上传视频音轨；不要上传整段视频。ffmpeg提取第一音轨为16kHz单声道MP3，不剪掉静音、不改变视频起点。输出放D/E盘的独立工作目录：
+# 字幕识别与校正
 
 ```text
-python <skill>/scripts/transcribe_video.py --video <视频文件> --out <新的工作目录>/asr
+python <skill>/scripts/transcribe_video.py --video <视频文件> --out <工作目录>/asr [--language ar]
 ```
 
-可选`--language ar`显式指定音频语种；不指定则自动检测。脚本先调用Groq `whisper-large-v3`，若连接、认证、限额、解析或结果无可用时间戳失败，则调用Deepgram `nova-3`。每个服务至多一次请求，不因重试重复付费。Groq音频超过25MB时跳过Groq并尝试Deepgram，绝不静默截断；两者均失败时保留`failure.json`并停止，请检查网络、账户、格式或额度。Deepgram自动识别没有检测出有效结果时，若从其他上下文可以可靠确定语种，可显式指定该语种重新运行到新目录。字幕服务均不可用时不要下载本地识别模型，说明具体失败原因。
+脚本提取音轨，先调用 Groq `whisper-large-v3`，失败时改用 Deepgram `nova-3`。不指定 `--language` 时自动检测语种。不要下载本地识别或翻译模型。API Key 用环境变量 `GROQ_API_KEY` / `DEEPGRAM_API_KEY`。
 
-脚本使用curl，通过环境变量`GROQ_API_KEY`和`DEEPGRAM_API_KEY`读取密钥。密钥不写入输出、日志或进程命令行；如未设置Groq密钥则尝试Deepgram。
+输出：
 
-## 必做：当前AI直接阅读校正
+- `raw-subtitles.srt`、`raw-transcript.txt`：原始识别结果。
+- `speech-timing.json`：逐词时间，准备工程时用 `--speech` 传入，驱动逐词字幕。
+- `result.json`：识别服务、语种和词数。
 
-1. 查看`result.json`、`raw-transcript.txt`、`raw-subtitles.srt`，必要时看`raw-response.json`。脚本的`status: raw_requires_ai_review`表示尚未校正，不得当作最终稿。模型名、语种、错误及原始时间戳均应保留。
-2. 当前执行的AI模型结合前后语义和常识，阅读所有原文，纠正明显错字、语病、词语黏连和不通顺表达。允许改写为自然通顺的表达，**不要求与原始发音逐字一致**，保持原意。不下载识别或翻译模型，不依赖额外的本地LLM。
-3. 另存`corrected.srt`（UTF-8），保留原始文件和来源。尽量沿用原片段时间区间，必要时根据语义与原ASR时间戳调整分句，保证时间单调、无重叠、不超出片长。语义改写后的文字使用句级时间范围；核查首尾与明显错位。必要时播放视频确认，不确定的内容在交付记录中说明。
-4. 将识别到的语言转换为ISO代码供`prepare_project.py --language`使用；对阿语设`ar`与RTL。字幕已由用户提供时跳过ASR，但仍阅读校正。翻译版由当前AI按句翻译并保留对应时间，不下载本地翻译模型。
+## 校正
 
-`raw-response.json`含提供商逐词时间戳；`raw-subtitles.srt`按词数、时长和停顿自动分组并裁剪结束越界，必要时容忍微小时间戳回退。它不是最终字幕。视频主流程依赖校正版字幕继续分镜、素材和Remotion制作；输出工程不包含本skill脚本或凭据。
+1. 通读全部识别内容，结合上下文修正错字、语病和断句，写成通顺自然的句子（不要求和发音逐字一致，不添加原文没有的事实）。
+2. 按语义分句，每条最多两行：中文每行约18字以内，阿语/英语约34字符以内。时间沿用原始片段，保证单调、不重叠。
+3. 每句用 `**词**` 标1–2个重点词（数字、结论、反差词）。解析时星号会去掉，写入 `emphasis`。
+4. 保存为 `corrected.srt`（UTF-8）。
+
+## 翻译
+
+逐句翻译成中文 `zh.srt`，保持对应句子的时间，可适当意译和缩短以便阅读，同样标重点词。逐词点亮会按原声的语速近似对齐，中文版沿用同一份 `speech-timing.json`。

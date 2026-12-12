@@ -97,6 +97,7 @@ def cmd_init(a) -> dict:
         raise ValueError('Video has no audio; this style keeps the original voice from the presenter track.')
     duration = float(data['format']['duration'])
     captions = load_srt(srt, duration)
+    speech = _captions().load_speech(Path(a.speech).resolve(), duration * 1000) if getattr(a, 'speech', None) else None
     lang = a.language
     rtl = lang.split('-')[0] in RTL
     display = Path(a.display_font).resolve() if a.display_font else (ALEXANDRIA if rtl or lang.startswith('en') else None)
@@ -129,6 +130,7 @@ def cmd_init(a) -> dict:
         'scenes': [{'id': 'hook', 'start': 0, 'end': round(duration, 3), 'kind': 'hook', 'presenter': 'full',
                     'title': 'TODO', 'kicker': 'TODO'}],
         'sounds': [],
+        **({'speech': speech} if speech else {}),
         'cover': {'title': 'TODO', 'kicker': 'TODO', 'frameSeconds': round(min(1.0, duration / 2), 2)},
     })
     (dest / 'project.json').write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -340,8 +342,12 @@ def audit(root: Path) -> dict:
             fonts_cache[src] = cmap(public / src) if (public / src).is_file() else set()
         return fonts_cache[src]
     latin = cov(p['latin']['src'])
+    if not p.get('speech'):
+        warnings.append('no project.speech word timings: captions reveal word-by-word on proportional timing; init with --speech speech-timing.json for speech-synced reveal')
     report = {}
     for code, l in p['locales'].items():
+        if not any(c.get('emphasis') for c in l['captions']):
+            warnings.append(f'{code}: no caption has emphasis keywords; mark 1 key word in most captions so it pops in the accent colour')
         try:
             caps.validate(l['captions'], duration_ms=dur * 1000)
         except ValueError as e:
@@ -461,6 +467,7 @@ def main():
     i.add_argument('--fps', type=int, choices=[25, 30, 50, 60], default=30)
     i.add_argument('--face-x', type=float, default=0.5)
     i.add_argument('--face-y', type=float, default=0.38)
+    i.add_argument('--speech', help='speech-timing.json from transcribe_video.py (word-by-word captions)')
     l = sub.add_parser('add-locale')
     l.add_argument('--project', required=True)
     l.add_argument('--locale', required=True)

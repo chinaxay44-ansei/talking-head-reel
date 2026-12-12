@@ -16,7 +16,7 @@
     "src": "assets/presenter/talk.mp4",
     "sourceWidth": 1080,
     "sourceHeight": 1920,
-    "avatar": { "x": 64, "y": 112, "size": 300, "focusX": 0.5, "focusY": 0.35 }
+    "avatar": { "x": 110, "y": 290, "size": 260, "focusX": 0.5, "focusY": 0.35 }
   },
   "captions": [],
   "scenes": [

@@ -1,5 +1,6 @@
 import React from "react";
-import { Img, staticFile, useCurrentFrame } from "remotion";
+import { Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { kenBurns } from "./fx/reelfx";
 import { C, Kicker, prog, useLocale, useSec } from "./theme";
 import type { CardSpec } from "./types";
 
@@ -45,6 +46,8 @@ export const FinanceCard: React.FC<{
 }> = ({ card, width, height, index, titleSize = 60, imageSide = "end", numbered = false }) => {
   const { t, l, dir } = useLocale();
   const { dim, active, strike } = useCardState(card);
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const light = Math.max(0, Math.min(1, 1 - dim * 0.62 + active * 0.25));
   const rtl = dir === "rtl";
   // image sits on the visual end of the reading direction
@@ -83,6 +86,8 @@ export const FinanceCard: React.FC<{
             objectFit: "cover",
             [imgRight ? "right" : "left"]: -height * 0.08,
             opacity: 0.92,
+            transform: kenBurns(frame, fps, card.image, { zoom: 0.07 }),
+            transformOrigin: imgRight ? "70% 50%" : "30% 50%",
             WebkitMaskImage: `linear-gradient(${imgRight ? "90deg" : "270deg"},transparent 0%,#000 55%)`,
             maskImage: `linear-gradient(${imgRight ? "90deg" : "270deg"},transparent 0%,#000 55%)`,
           }}

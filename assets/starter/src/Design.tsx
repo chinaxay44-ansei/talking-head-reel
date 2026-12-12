@@ -10,6 +10,7 @@ import {
 } from "remotion";
 import { Gif } from "@remotion/gif";
 import type { PhotoSpec } from "./types";
+import { kenBurns } from "./fx/reelfx";
 
 export const palette = {
   paper: "#f4f3ef",
@@ -145,15 +146,17 @@ export const Photo: React.FC<{ spec: PhotoSpec; direction: "rtl" | "ltr" }> = ({
         }),
       }}
     >
-      <Img
-        src={staticFile(s.src)}
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          borderRadius: 3,
-        }}
-      />
+      <div style={{ width: "100%", height: "100%", overflow: "hidden", borderRadius: 3 }}>
+        <Img
+          src={staticFile(s.src)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: kenBurns(f - a, fps, s.src),
+          }}
+        />
+      </div>
       {s.label && (
         <div
           dir={direction}

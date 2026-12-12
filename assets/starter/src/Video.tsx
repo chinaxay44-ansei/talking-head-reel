@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AbsoluteFill,
   Freeze,
@@ -14,6 +14,16 @@ import { Paper, enter, palette } from "./Design";
 import { Scene } from "./Scene";
 import { assetPath, mediaPaths, validateProject } from "./types";
 import type { Project } from "./types";
+import {
+  musicVolume,
+  voiceSpans,
+  Vignette,
+  WordCaption,
+  cameraScale,
+  gradeFilter,
+  planCamera,
+  runsWhere,
+} from "./fx/reelfx";
 
 export const AssetsReady: React.FC<{
   project: Project;
@@ -91,13 +101,29 @@ export const Presenter: React.FC<{ project: Project }> = ({ project: p }) => {
     amount = avatarAmount(f, p);
   const a = p.speaker.avatar ?? {},
     size = a.size ?? 260;
+  const camera = p.speaker.camera;
+  // Punch-in shots are planned only over stable full-screen frames (amount == 0).
+  const shots = useMemo(() => {
+    const total = Math.ceil(p.durationSeconds * p.fps);
+    return planCamera({
+      fps: p.fps,
+      fullRuns: runsWhere(total, (frame) => avatarAmount(frame, p) < 0.001),
+      cueMs: p.captions.map((c) => c.startMs),
+      camera,
+    });
+  }, [p, camera]);
+  const zoom = 1 + (cameraScale(shots, f, camera) - 1) * (1 - amount);
   const cw = 1080 + (size - 1080) * amount,
     ch = 1920 + (size - 1920) * amount;
   const ratio = p.speaker.sourceWidth / p.speaker.sourceHeight;
   const vw = Math.max(cw, ch * ratio),
     vh = vw / ratio;
-  const focusX = 0.5 + ((a.focusX ?? 0.5) - 0.5) * amount,
-    focusY = 0.5 + ((a.focusY ?? 0.35) - 0.5) * amount;
+  const faceX = a.focusX ?? 0.5,
+    faceY = a.focusY ?? 0.35;
+  const focusX = 0.5 + (faceX - 0.5) * amount,
+    focusY = 0.5 + (faceY - 0.5) * amount;
+  const left = (cw - vw) * focusX,
+    top = (ch - vh) * focusY;
   return (
     <div
       data-presenter="always-visible"
@@ -115,19 +141,31 @@ export const Presenter: React.FC<{ project: Project }> = ({ project: p }) => {
         boxShadow: amount > 0.5 ? "0 12px 32px #10151035" : "none",
       }}
     >
-      <Video
-        name="Continuous presenter"
-        src={staticFile(p.speaker.src)}
-        muted={Boolean(p.speaker.voiceSrc)}
-        objectFit="fill"
+      <div
         style={{
           position: "absolute",
-          left: (cw - vw) * focusX,
-          top: (ch - vh) * focusY,
-          width: vw,
-          height: vh,
+          inset: 0,
+          transform: `scale(${zoom})`,
+          // Zoom around the face so it never drifts out of the safe zone.
+          transformOrigin: `${left + faceX * vw}px ${top + faceY * vh}px`,
         }}
-      />
+      >
+        <Video
+          name="Continuous presenter"
+          src={staticFile(p.speaker.src)}
+          muted={Boolean(p.speaker.voiceSrc)}
+          objectFit="fill"
+          style={{
+            position: "absolute",
+            left,
+            top,
+            width: vw,
+            height: vh,
+            filter: gradeFilter(camera),
+          }}
+        />
+      </div>
+      <Vignette camera={camera} amount={1 - amount} />
     </div>
   );
 };
@@ -143,34 +181,51 @@ const Captions: React.FC<{ project: Project }> = ({ project: p }) => {
       style={{
         position: "absolute",
         zIndex: 40,
-        left: 110,
-        right: 160,
+        left: 100,
+        right: 150,
         bottom: 290,
         display: "flex",
         justifyContent: "center",
-        translate: `0 ${10 * (1 - enter(f - (caption.startMs / 1000) * fps, 0, 5))}px`,
       }}
     >
-      <div
+      <WordCaption
+        caption={caption}
+        timeMs={time}
+        fps={fps}
         dir={p.direction}
         lang={p.language}
-        style={{
-          fontSize: 61,
-          fontWeight: 650,
-          lineHeight: 1.6,
-          whiteSpace: "pre-line",
-          textAlign: "center",
-          color: "#fff",
-          background: palette.ink,
-          borderRadius: 14,
-          padding: "14px 27px 20px",
-          maxWidth: 970,
-          boxShadow: "0 8px 25px #0002",
+        speech={p.speech}
+        look={{
+          fontFamily: p.font.family,
+          fontSize: 66,
+          fontWeight: 800,
+          color: "#ffffff",
+          upcoming: "#ffffff6b",
+          accent: "#ff6a4d",
+          pill: palette.blue,
+          pillText: "#ffffff",
+          panel: palette.ink,
+          lineHeight: 1.5,
+          maxWidth: 830,
         }}
-      >
-        {caption.text}
-      </div>
+      />
     </div>
+  );
+};
+
+const MusicBed: React.FC<{ project: Project }> = ({ project: p }) => {
+  const spans = useMemo(() => voiceSpans(p.speech, p.captions), [p]);
+  if (!p.music) return null;
+  const m = p.music;
+  const total = Math.ceil(p.durationSeconds * p.fps);
+  return (
+    <Audio
+      name="Music bed (auto-ducked)"
+      src={staticFile(m.src)}
+      loop={m.loop ?? true}
+      trimBefore={m.trimBefore ? Math.round(m.trimBefore * p.fps) : undefined}
+      volume={(f) => musicVolume(f, p.fps, total, spans, m)}
+    />
   );
 };
 
@@ -199,6 +254,7 @@ export const Reel: React.FC<{ project: Project }> = ({ project: p }) => (
           src={staticFile(p.speaker.voiceSrc)}
         />
       )}
+      <MusicBed project={p} />
       {(p.sounds ?? []).map((sound, i) => (
         <Sequence
           key={i}

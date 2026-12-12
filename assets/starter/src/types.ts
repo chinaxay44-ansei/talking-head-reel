@@ -1,9 +1,14 @@
+import type { CameraSpec, MusicSpec } from "./fx/reelfx";
 export type Caption = {
   text: string;
   startMs: number;
   endMs: number;
   timestampMs: number | null;
   confidence: number | null;
+  /** Keywords highlighted in the accent colour once spoken (exact substrings of text). */
+  emphasis?: string[];
+  /** Optional explicit token timings; otherwise derived from project.speech. */
+  words?: { text?: string; startMs: number; endMs: number }[];
 };
 export type PhotoSpec = {
   src: string;
@@ -62,11 +67,17 @@ export type Project = {
       focusX?: number;
       focusY?: number;
     };
+    /** Punch-in zoom + colour grade for the presenter; see src/fx/reelfx.tsx CameraSpec. */
+    camera?: CameraSpec;
   };
   captions: Caption[];
+  /** ASR word timings (text optional) from transcribe_video.py speech-timing.json; drives word-by-word captions. */
+  speech?: { text?: string; startMs: number; endMs: number }[];
   scenes: SceneSpec[];
   paperBreaks?: number[];
   sounds?: { src: string; start: number; volume: number }[];
+  /** Background music bed, auto-ducked under the voice (src/fx/reelfx.tsx MusicSpec). */
+  music?: MusicSpec;
   cover: { title: string; accent?: string; frameSeconds?: number };
   outputName: string;
 };
@@ -246,7 +257,30 @@ export function validateProject(p: Project): void {
       c.endMs > p.durationSeconds * 1000 + 40
     )
       throw new Error("Invalid/overlapping caption times.");
+    if (c.emphasis && (!Array.isArray(c.emphasis) || c.emphasis.some((e) => typeof e !== "string" || !e.trim() || !c.text.includes(e))))
+      throw new Error(`Caption emphasis must be non-empty substrings of the caption text: ${c.text.slice(0, 24)}`);
     lastCaptionEnd = c.endMs;
+  }
+  if (p.music) {
+    if (!(p.music.volume === undefined || (p.music.volume >= 0 && p.music.volume <= 0.6)))
+      throw new Error("music.volume must be 0–0.6; the voice must stay dominant.");
+    if (!(p.music.duck === undefined || (p.music.duck >= 0 && p.music.duck <= 0.7)))
+      throw new Error("music.duck must be 0–0.7 so the bed drops under speech.");
+  }
+  if (p.music) assetPath(p.music.src);
+  const cam = p.speaker.camera;
+  if (cam) {
+    if (cam.punchScale !== undefined && !(cam.punchScale >= 1 && cam.punchScale <= 1.25))
+      throw new Error("speaker.camera.punchScale must be within 1–1.25 so the face stays framed.");
+    for (const pu of cam.punches ?? [])
+      if (!(pu.end > pu.start && pu.start >= 0 && pu.scale >= 1 && pu.scale <= 1.25))
+        throw new Error("speaker.camera.punches need start < end and scale 1–1.25.");
+  }
+  let lastSpeech = -1;
+  for (const w of p.speech ?? []) {
+    if (!Number.isFinite(w.startMs) || !Number.isFinite(w.endMs) || w.endMs < w.startMs || w.startMs < lastSpeech)
+      throw new Error("project.speech must be ordered word timings in milliseconds.");
+    lastSpeech = w.startMs;
   }
   for (const sound of p.sounds ?? []) {
     assetPath(sound.src);
@@ -304,6 +338,7 @@ export function mediaPaths(p: Project): string[] {
           ...(s.emoji?.map((x) => x.src) ?? []),
         ]),
         ...(p.sounds ?? []).map((x) => x.src),
+        p.music?.src,
       ].filter((s): s is string => Boolean(s)),
     ),
   ];

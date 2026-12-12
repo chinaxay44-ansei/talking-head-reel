@@ -3,6 +3,7 @@ import { AbsoluteFill, Freeze, Sequence, staticFile, useDelayRender } from "remo
 import { Audio, Video } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
 import { Backdrop, Captions, Presenter } from "./Stage";
+import { musicVolume, voiceSpans } from "./fx/reelfx";
 import { CROSSFADE, Scene } from "./Scenes";
 import { C, LocaleContext, TitleLockup, makeCtx } from "./theme";
 import { mediaPaths, validateProject } from "./types";
@@ -43,6 +44,26 @@ const AssetsReady: React.FC<ReelProps & { children: React.ReactNode }> = ({ proj
   return <>{children}</>;
 };
 
+const MusicBed: React.FC<ReelProps> = ({ project: p }) => {
+  // Ducking follows the source voice, so every locale gets the same mix.
+  const spans = useMemo(
+    () => voiceSpans(p.speech, (p.locales[p.sourceLocale] ?? Object.values(p.locales)[0])?.captions ?? []),
+    [p],
+  );
+  if (!p.music) return null;
+  const m = p.music;
+  const total = Math.ceil(p.durationSeconds * p.fps);
+  return (
+    <Audio
+      name="Music bed (auto-ducked)"
+      src={staticFile(m.src)}
+      loop={m.loop ?? true}
+      trimBefore={m.trimBefore ? Math.round(m.trimBefore * p.fps) : undefined}
+      volume={(f) => musicVolume(f, p.fps, total, spans, m)}
+    />
+  );
+};
+
 export const Reel: React.FC<ReelProps> = ({ project, locale }) => {
   const ctx = useMemo(() => makeCtx(project, locale), [project, locale]);
   return (
@@ -62,6 +83,7 @@ export const Reel: React.FC<ReelProps> = ({ project, locale }) => {
             </Sequence>
           ))}
           <Captions />
+          <MusicBed project={project} locale={locale} />
           {(project.sounds ?? []).map((s, i) => (
             <Sequence key={i} name={`sfx ${i + 1}`} from={Math.round(s.start * project.fps)} layout="none">
               <Audio src={staticFile(s.src)} volume={s.volume} />

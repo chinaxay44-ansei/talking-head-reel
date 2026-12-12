@@ -1,3 +1,4 @@
+import type { CameraSpec, MusicSpec } from "./fx/reelfx";
 // Premium Finance (高级财经风) project schema. One project = one timeline,
 // several locales. Every visible string is a Localized value so the source
 // language and the Chinese version share timing, layout and media.
@@ -10,6 +11,10 @@ export type Caption = {
   endMs: number;
   timestampMs: number | null;
   confidence: number | null;
+  /** Keywords highlighted in the accent colour once spoken (exact substrings of text). */
+  emphasis?: string[];
+  /** Optional explicit token timings; otherwise derived from project.speech. */
+  words?: { text?: string; startMs: number; endMs: number }[];
 };
 
 export type FontSpec = { family: string; src: string; weight?: string };
@@ -130,9 +135,15 @@ export type Project = {
     /** face centre in the source frame, 0..1 */
     faceX: number;
     faceY: number;
+    /** Punch-in zoom + colour grade for the presenter; see src/fx/reelfx.tsx CameraSpec. */
+    camera?: CameraSpec;
   };
+  /** ASR word timings of the source voice (speech-timing.json); shared by every locale's word-by-word captions. */
+  speech?: { text?: string; startMs: number; endMs: number }[];
   scenes: SceneSpec[];
   sounds?: SoundSpec[];
+  /** Background music bed, auto-ducked under the voice (src/fx/reelfx.tsx MusicSpec). */
+  music?: MusicSpec;
   cover: {
     title: Localized;
     accent?: Localized;
@@ -207,6 +218,7 @@ export function mediaPaths(p: Project): string[] {
     if (s.badge) paths.push(s.badge.src);
   }
   (p.sounds ?? []).forEach((s) => paths.push(s.src));
+  if (p.music) paths.push(p.music.src);
   return [...new Set(paths)];
 }
 
@@ -261,8 +273,25 @@ export function validateProject(p: Project): void {
       if (!c.text.trim()) fail(`${code} caption ${i + 1} empty`);
       if (c.startMs < last - 1 || c.endMs <= c.startMs) fail(`${code} caption ${i + 1} overlaps or is reversed`);
       if (c.endMs > p.durationSeconds * 1000 + 1) fail(`${code} caption ${i + 1} exceeds duration`);
+      if (c.emphasis && (!Array.isArray(c.emphasis) || c.emphasis.some((e) => typeof e !== "string" || !e.trim() || !c.text.includes(e))))
+        fail(`${code} caption ${i + 1} emphasis must be non-empty substrings of its text`);
       last = c.endMs;
     });
+  }
+  if (p.music) {
+    if (!(p.music.volume === undefined || (p.music.volume >= 0 && p.music.volume <= 0.6)))
+      fail("music.volume must be 0–0.6; the voice must stay dominant.");
+    if (!(p.music.duck === undefined || (p.music.duck >= 0 && p.music.duck <= 0.7)))
+      fail("music.duck must be 0–0.7 so the bed drops under speech.");
+  }
+  const cam = p.speaker.camera;
+  if (cam?.punchScale !== undefined && !(cam.punchScale >= 1 && cam.punchScale <= 1.25)) fail("speaker.camera.punchScale must be within 1–1.25");
+  for (const pu of cam?.punches ?? [])
+    if (!(pu.end > pu.start && pu.start >= 0 && pu.scale >= 1 && pu.scale <= 1.25)) fail("speaker.camera.punches need start < end and scale 1–1.25");
+  let lastSpeech = -1;
+  for (const w of p.speech ?? []) {
+    if (!Number.isFinite(w.startMs) || !Number.isFinite(w.endMs) || w.endMs < w.startMs || w.startMs < lastSpeech) fail("project.speech must be ordered word timings in ms");
+    lastSpeech = w.startMs;
   }
   const ids = new Set<string>();
   let lastEnd = 0;

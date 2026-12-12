@@ -129,6 +129,10 @@ def audit(path: Path,allow_draft=False) -> dict:
         if not isinstance(c.get('text'),str) or not c['text'].strip():error(f'Caption {i+1}: empty text')
         lines=c.get('text','').splitlines()
         if len(lines)>2:warnings.append(f'Caption {i+1}: more than two lines; repaginate by meaning')
+        emphasis=c.get('emphasis')
+        if emphasis is not None and (not isinstance(emphasis,list) or any(not isinstance(e,str) or not e.strip() or e not in c.get('text','') for e in emphasis)):error(f'Caption {i+1}: emphasis must list substrings of the caption text')
+    if captions and not any(c.get('emphasis') for c in captions):warnings.append('No caption has emphasis keywords; mark 1 key word in most captions so it pops in the accent colour')
+    if not project.get('speech'):warnings.append('No project.speech word timings: captions reveal word-by-word on proportional timing; prepare with --speech speech-timing.json')
     scenes=project.get('scenes',[])
     if not scenes:error('No designed scenes')
     intervals=[];ids=set();photo_events=[];video_events=[];text=[]
