@@ -10,7 +10,7 @@ python scripts/media_assets.py pixabay-search --query "financial planning" --kin
 python scripts/media_assets.py download --url "<素材URL>" --out work/public/assets/stock/saving.jpg --source-page "<素材页>" --provider Pixabay --query "saving coins" --author "<作者>"
 ```
 
-- `PIXABAY_API_KEY` 环境变量提供 Key。
+- Key 用 `PIXABAY_API_KEY`，获取方式见[安装](installation.md#api-key)。
 - 看缩略图或抽帧再选，选和文案、和本片视觉风格都匹配的素材，不要直接用第一条结果。
 - `download` 自动写入同目录 `sources.json`（来源、作者、哈希、尺寸、时长）。
 - Mixkit 没有搜索 API：在网站上找到素材或音乐，把下载链接交给 `download`，`--provider Mixkit`。Pixabay Music 同理。

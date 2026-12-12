@@ -77,7 +77,9 @@ python -m pip install -r "$HOME/.claude/skills/talking-head-reel/scripts/require
 
 ### 3. 配置 API Key
 
-Key 只放在环境变量里，**不要写进任何文件或提交到仓库**。PowerShell 示例（只对当前终端生效）：
+AI 先读本机环境变量。读不到时，会在对话里向你要 Key，并且只对当次命令生效。Key **不要写进任何文件，也不要提交到仓库**。
+
+设置环境变量的 PowerShell 示例（只对当前终端生效）：
 
 ```powershell
 $env:GROQ_API_KEY = '你的 Groq Key'          # 字幕识别（优先）

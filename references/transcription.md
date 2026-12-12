@@ -4,7 +4,7 @@
 python <skill>/scripts/transcribe_video.py --video <视频文件> --out <工作目录>/asr [--language ar]
 ```
 
-脚本提取音轨，先调用 Groq `whisper-large-v3`，失败时改用 Deepgram `nova-3`。不指定 `--language` 时自动检测语种。不要下载本地识别或翻译模型。API Key 用环境变量 `GROQ_API_KEY` / `DEEPGRAM_API_KEY`。
+脚本提取音轨，先调用 Groq `whisper-large-v3`，失败时改用 Deepgram `nova-3`。不指定 `--language` 时自动检测语种。不要下载本地识别或翻译模型。Key 的获取方式见[安装](installation.md#api-key)：先读环境变量，没有就向用户要。
 
 输出：
 

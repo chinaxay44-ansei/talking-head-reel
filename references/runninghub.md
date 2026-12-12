@@ -1,6 +1,6 @@
 # RunningHub 生图
 
-`scripts/runninghub_image.py`，Key 用环境变量 `RUNNINGHUB_API_KEY`。先把提示词存成 UTF-8 的 `prompt.txt`，每张图一个独立任务目录。
+`scripts/runninghub_image.py`，Key 用 `RUNNINGHUB_API_KEY`，获取方式见[安装](installation.md#api-key)。先把提示词存成 UTF-8 的 `prompt.txt`，每张图一个独立任务目录。
 
 ## 文生图
 

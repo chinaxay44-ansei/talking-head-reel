@@ -5,7 +5,22 @@
 
 环境：Python 3.10+、Node 20.19+、npm、FFmpeg/ffprobe；`python -m pip install -r <skill>/scripts/requirements.txt`。工程里 `npm ci` 安装锁定版本的 Remotion（或按[共享依赖](shared-workspace.md)链接）。首次渲染会下载 Remotion 用的浏览器。
 
-Key 全部用环境变量：`GROQ_API_KEY`、`DEEPGRAM_API_KEY`、`RUNNINGHUB_API_KEY`、`PIXABAY_API_KEY`。
+## API Key
+
+| 环境变量 | 用途 |
+|---|---|
+| `GROQ_API_KEY` | 字幕识别（优先使用） |
+| `DEEPGRAM_API_KEY` | 字幕识别（Groq 失败时备用） |
+| `RUNNINGHUB_API_KEY` | AI 生成图片 |
+| `PIXABAY_API_KEY` | 搜索图片和视频素材 |
+
+Key 只有两个来源：
+
+1. **本机环境变量**：先读这里。脚本会直接读取上面这些变量。
+2. **用户在对话里给出**：环境变量里没有时，向用户要。拿到后只对当次命令设置，比如 PowerShell 的 `$env:GROQ_API_KEY='…'`，或 bash 的 `GROQ_API_KEY=… python …`。
+   - 用户想长期保存时，用 `[Environment]::SetEnvironmentVariable('GROQ_API_KEY','…','User')` 写入用户环境变量，重开终端后生效。
+
+Key 不能写进脚本、文档或工程文件。
 
 ## 目录
 
