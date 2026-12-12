@@ -1,0 +1,39 @@
+{
+  "status": "draft",
+  "presenter": "",
+  "fps": 30,
+  "duration": 18,
+  "presenterSegments": [
+    {
+      "start": 0,
+      "end": 6,
+      "mode": "full"
+    },
+    {
+      "start": 6,
+      "end": 12,
+      "mode": "avatar"
+    },
+    {
+      "start": 12,
+      "end": 18,
+      "mode": "full"
+    }
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 18,
+      "ar": "عنوان تجريبي",
+      "zh": "示例标题",
+      "photo": "",
+      "assets": []
+    }
+  ],
+  "captions": {
+    "ar": [],
+    "zh": []
+  },
+  "footageWindows": [],
+  "emojiWindows": []
+}
