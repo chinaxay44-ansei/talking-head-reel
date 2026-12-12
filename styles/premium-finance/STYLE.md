@@ -10,8 +10,8 @@
 ## 0. 字幕、镜头与音乐（模板已内置）
 
 - 字幕：`src/fx/reelfx.tsx` 的逐词字幕，象牙白+黑色描边，重点词暖奶油色；SRT里用`**词**`标重点，init时传`--speech`接入逐词时间。
-- 人物：全屏时句首推近切+缓推+轻调色暗角，参数`speaker.camera`；所有locale共用源语言句首作为切点，两版镜头一致。
-- 音乐：`music`字段，闪避跟随源语言人声，两版同一混音。
+- 人物：全屏时句首推近切+缓推+轻调色暗角，参数`speaker.camera`；切点取源语言句首。
+- 音乐：`music`字段，闪避跟随源语言人声。
 - 打磨时用`scripts/visual_review.py --reference styles/premium-finance/reference`和参考图并排比较。
 
 ## 1. 流程（与总入口一致，差异处加粗）
@@ -22,16 +22,16 @@
    python <skill>/scripts/premium_finance.py init --video <视频> --srt <校正源语言.srt> --language <ar|en|...> --destination <新目录> [--display-font F --body-font F] --face-x 0.5 --face-y 0.38 [--speech <asr>/speech-timing.json]
    ```
    `face-x/face-y` 为源画面中脸部中心（0–1），**必须抽帧确认**；圆窗/卡片裁切都以它为中心。阿语/英语默认使用包内Alexandria（OFL）；其他语言须给完整字体。
-3. **中文版本（同一工程，第二个locale）**：AI按句翻译 `zh.srt`，然后
+3. **中文版本（仅在用户要求时，同一工程加第二个locale）**：AI按句翻译 `zh.srt`，然后
    ```text
    python <skill>/scripts/premium_finance.py add-locale --project <工程> --locale zh-CN --srt zh.srt --display-font <中文标题字体> --body-font <中文正文字体>
    ```
    推荐组合：标题 **得意黑 Smiley Sans Oblique**（OFL，斜体宽体，最接近参考标题气质），正文/字幕 **Noto Sans SC**（OFL，可变字重）。两者已随本风格放在 `styles/premium-finance/fonts/`，可直接传入：
    `--display-font <skill>/styles/premium-finance/fonts/SmileySans-Oblique.ttf --body-font <skill>/styles/premium-finance/fonts/NotoSansSC.ttf`
-   与突破边界不同：此套模板**一个工程多个locale**，`scenes`里所有可见文字都是 `{"<源语言>": "...", "zh-CN": "..."}` 形式的Localized值；时间线、素材、镜头只写一次，两版天然同步。英文小副题（kicker）是参考同款装饰层，可保留，用`latin`字体显示，不承担必读信息；内容须与标题意思一致。
+   与突破边界不同：此套模板**一个工程多个locale**，`scenes`里所有可见文字都是 `{"<源语言>": "...", "zh-CN": "..."}` 形式的Localized值；时间线、素材、镜头只写一次，多个版本天然同步。英文小副题（kicker）是参考同款装饰层，可保留，用`latin`字体显示，不承担必读信息；内容须与标题意思一致。
 4. **分镜**：先写语义分镜表（时间、口播、论点关系、选用的场景种类、人物状态、素材、音效），再写入 `project.json.scenes`（推荐用一个 `storyboard.py` 生成，便于复现）。
 5. **素材**：信息卡配图优先 RunningHub 生成“纯黑背景、暖金轮廓光的商业静物”（见下文提示词模板），与卡片暗底融合；实拍B-roll从Pixabay检索并抽帧确认；音效用 `premium_finance.py sfx` 合成（无第三方版权）。全部记录到 `public/assets/*/sources.json`。
-6. **预览**：`npm run dev`，或 `node scripts/review.mjs --mids` 批量抽帧，两种语言都看；`premium_finance.py audit` 可快速查缺译文、缺字形。
+6. **预览**：`npm run dev`，或 `node scripts/review.mjs --mids` 批量抽帧；`premium_finance.py audit` 可快速查缺译文、缺字形。
 7. **导出**：`status` 改为 `ready` 后 `npm run render`（逐个locale导出 `Reel-<locale>`）和 `npm run cover`。文件按 `locales.<code>.outputName` 命名，不覆盖旧版本。
 
 ## 2. 画面规格（1080×1920）

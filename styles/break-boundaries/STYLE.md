@@ -31,7 +31,7 @@
 python <skill>/scripts/prepare_project.py --video <视频> --srt <校正后字幕.srt> --destination <源语言工程> --language <语言代码> [--font <字体>] --speech <asr>/speech-timing.json
 ```
 
-源语言版做好之后，生成中文版：
+用户要中文版时，在源语言工程基础上生成：
 
 ```text
 python <skill>/scripts/chinese_variant.py extract --project <源语言工程> --out <工作目录>/visual-source.json
@@ -41,4 +41,4 @@ python <skill>/scripts/chinese_variant.py create --project <源语言工程> --m
 
 - 字体默认用包内的 Noto Sans SC。
 - `CustomGraphic.tsx` 和图片里的文字要手动翻译。
-- 中文版要按语义重新换行，两版的 `outputName` 要不同。
+- 中文版要按语义重新换行，`outputName` 要和原版不同。

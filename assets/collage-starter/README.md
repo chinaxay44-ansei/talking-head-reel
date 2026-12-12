@@ -12,13 +12,13 @@
 | `presenter` | 视频路径（相对 `public`） |
 | `duration` / `fps` | 按源片设置 |
 | `presenterSegments` | 无缝覆盖全片，`mode` 为 `full` 或 `avatar` |
-| `shots` | 按时间覆盖全片：`ar` / `zh` 是两版标题，`photo` / `assets` 是图片 |
+| `shots` | 按时间覆盖全片：`ar` / `zh` 是各语言标题（只做原语言版时只填源语言），`photo` / `assets` 是图片 |
 | `captions.ar` / `captions.zh` | `{startMs, endMs, text, emphasis?}` 数组 |
 | `footageWindows` / `emojiWindows` | `{start, end, file}` |
 | 可选 | `speech`、`camera`、`faceY`、`music`、`fonts` |
 
    要支持阿语以外的源语言，就扩展 `Lang`、data 和 composition。
 3. 在 `src/reel.tsx` 里定制版式和动效。用 `npm run dev` 预览。
-4. 把 `status` 改成 `ready`，然后运行 `npm run render:ar` 和 `npm run render:zh`。
+4. 把 `status` 改成 `ready`，然后运行 `npm run render:ar`（用户要中文版时再运行 `npm run render:zh`）。
 
 参考许可见 `REFERENCE-LICENSE.txt`。

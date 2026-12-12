@@ -19,6 +19,6 @@ python <skill>/scripts/transcribe_video.py --video <视频文件> --out <工作�
 3. 每句用 `**词**` 标1–2个重点词（数字、结论、反差词）。解析时星号会去掉，写入 `emphasis`。
 4. 保存为 `corrected.srt`（UTF-8）。
 
-## 翻译
+## 翻译（仅在用户要求时）
 
-逐句翻译成中文 `zh.srt`，保持对应句子的时间，可适当意译和缩短以便阅读，同样标重点词。逐词点亮会按原声的语速近似对齐，中文版沿用同一份 `speech-timing.json`。
+逐句翻译成 `zh.srt`，保持对应句子的时间，可适当意译和缩短，同样标重点词。译文版沿用同一份 `speech-timing.json`，逐词点亮按原声语速近似对齐。

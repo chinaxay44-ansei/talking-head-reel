@@ -383,8 +383,6 @@ def audit(root: Path) -> dict:
     names = [l['outputName'] for l in p['locales'].values()]
     if len(set(names)) != len(names):
         errors.append('outputName must differ per locale')
-    if len(locales) < 2:
-        warnings.append('only one locale configured; the default delivery is source language + Chinese')
     return {'errors': errors, 'warnings': warnings, 'locales': report,
             'scenes': len(p['scenes']), 'presenterHiddenSeconds': round(hidden, 2), 'presenterRuns': runs, 'status': p.get('status')}
 

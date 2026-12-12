@@ -39,4 +39,4 @@ python <skill>/scripts/runninghub_image.py submit --workdir jobs/cutout-01 --pro
 <物件描述>. Ultra premium commercial product photograph, isolated on a pure black seamless background, low-key cinematic studio lighting with a warm golden rim light, rich metallic detail, no text, no logos, photorealistic.
 ```
 
-图片里不要有文字（否则两种语言都要处理）。生成后可缩到约 900px 的 JPEG 放进工程。
+图片里不要有文字。生成后可缩到约 900px 的 JPEG 放进工程。
