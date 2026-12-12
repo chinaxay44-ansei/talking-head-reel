@@ -142,7 +142,7 @@ export type Project = {
   speech?: { text?: string; startMs: number; endMs: number }[];
   scenes: SceneSpec[];
   sounds?: SoundSpec[];
-  /** Background music bed, auto-ducked under the voice (src/fx/reelfx.tsx MusicSpec). */
+  /** Background music bed at a constant under-voice level (src/fx/reelfx.tsx MusicSpec). */
   music?: MusicSpec;
   cover: {
     title: Localized;
@@ -282,7 +282,7 @@ export function validateProject(p: Project): void {
     if (!(p.music.volume === undefined || (p.music.volume >= 0 && p.music.volume <= 0.6)))
       fail("music.volume must be 0–0.6; the voice must stay dominant.");
     if (!(p.music.duck === undefined || (p.music.duck >= 0 && p.music.duck <= 0.7)))
-      fail("music.duck must be 0–0.7 so the bed drops under speech.");
+      fail("music.duck must be 0–0.7 for the low background level.");
   }
   const cam = p.speaker.camera;
   if (cam?.punchScale !== undefined && !(cam.punchScale >= 1 && cam.punchScale <= 1.25)) fail("speaker.camera.punchScale must be within 1–1.25");

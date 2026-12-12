@@ -69,7 +69,7 @@ function MusicBed({total}:{total:number}){
  const {fps}=useVideoConfig();
  const spans=useMemo(()=>voiceSpans(data.speech,data.captions.ar.length?data.captions.ar:data.captions.zh),[]);
  const m=data.music;if(!m)return null;
- return <Audio name="Music bed (auto-ducked)" src={staticFile(m.src)} loop={m.loop??true} trimBefore={m.trimBefore?Math.round(m.trimBefore*fps):undefined} volume={(f)=>musicVolume(f,fps,total,spans,m)}/>;
+ return <Audio name="Music bed (constant low level)" src={staticFile(m.src)} loop={m.loop??true} trimBefore={m.trimBefore?Math.round(m.trimBefore*fps):undefined} volume={(f)=>musicVolume(f,fps,total,spans,m)}/>;
 }
 
 export const CollageReel:React.FC<{lang:Lang}>=({lang})=>{

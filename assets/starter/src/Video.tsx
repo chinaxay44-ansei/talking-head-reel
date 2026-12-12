@@ -220,7 +220,7 @@ const MusicBed: React.FC<{ project: Project }> = ({ project: p }) => {
   const total = Math.ceil(p.durationSeconds * p.fps);
   return (
     <Audio
-      name="Music bed (auto-ducked)"
+      name="Music bed (constant low level)"
       src={staticFile(m.src)}
       loop={m.loop ?? true}
       trimBefore={m.trimBefore ? Math.round(m.trimBefore * p.fps) : undefined}

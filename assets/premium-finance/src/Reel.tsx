@@ -45,7 +45,7 @@ const AssetsReady: React.FC<ReelProps & { children: React.ReactNode }> = ({ proj
 };
 
 const MusicBed: React.FC<ReelProps> = ({ project: p }) => {
-  // Ducking follows the source voice, so every locale gets the same mix.
+  // Keep the same low background level in every locale.
   const spans = useMemo(
     () => voiceSpans(p.speech, (p.locales[p.sourceLocale] ?? Object.values(p.locales)[0])?.captions ?? []),
     [p],
@@ -55,7 +55,7 @@ const MusicBed: React.FC<ReelProps> = ({ project: p }) => {
   const total = Math.ceil(p.durationSeconds * p.fps);
   return (
     <Audio
-      name="Music bed (auto-ducked)"
+      name="Music bed (constant low level)"
       src={staticFile(m.src)}
       loop={m.loop ?? true}
       trimBefore={m.trimBefore ? Math.round(m.trimBefore * p.fps) : undefined}

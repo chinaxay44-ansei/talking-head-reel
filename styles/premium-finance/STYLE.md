@@ -11,7 +11,7 @@
 
 - 字幕：`src/fx/reelfx.tsx` 的逐词字幕，象牙白+黑色描边，重点词暖奶油色；SRT里用`**词**`标重点，init时传`--speech`接入逐词时间。
 - 人物：全屏时句首推近切+缓推+轻调色暗角，参数`speaker.camera`；切点取源语言句首。
-- 音乐：`music`字段，闪避跟随源语言人声。
+- 音乐：`music`字段，全程保持原人声闪避时的低音量，停顿时不回升。
 - 打磨时用`scripts/visual_review.py --reference styles/premium-finance/reference`和参考图并排比较。
 
 ## 1. 流程（与总入口一致，差异处加粗）

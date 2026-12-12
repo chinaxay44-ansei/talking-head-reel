@@ -23,4 +23,4 @@
   - `speech` 放 `speech-timing.json` 里的逐词时间。
 - **镜头**：全屏时自动推近、缓推、轻调色，参数在 `camera`；脸的纵向位置用 `faceY`（默认 0.35）。切点取源语言句首。
 - **字体**：`fonts.ar/zh` 指向工程内的字体文件。阿语用 `assets/starter/public/assets/fonts/` 里的 Alexandria，中文用 `styles/premium-finance/fonts/NotoSansSC.ttf`。
-- **音乐**：`music` 字段可选，说话时自动压低。拼贴照片带 Ken Burns 缓推，剪纸主体只按慢速揭示，不再叠加缓推。
+- **音乐**：`music` 字段可选，全程保持原人声闪避时的低音量，停顿时不回升。拼贴照片带 Ken Burns 缓推，剪纸主体只按慢速揭示，不再叠加缓推。

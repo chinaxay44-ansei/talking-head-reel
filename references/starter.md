@@ -40,7 +40,7 @@ npm run cover                               # 封面
 
 - **字幕**：`emphasis` 是句内子串，可从 SRT 的 `**词**` 自动生成。`speech` 由 `prepare_project.py --speech speech-timing.json` 写入，用于逐词高亮。没有 `speech` 时按字数估算时间。
 - **镜头**：`camera` 默认开启，在字幕起点交替 1.0 / 1.12 硬切，并带缓慢漂移。`punches:[{start,end,scale}]` 可手动指定推镜。`grade` 可选 `none / clean / warm / cinematic`。`focusX/focusY` 是脸的中心，要抽帧确认。
-- **音乐**：说话时自动压低音量（ducking）。`volume` 不超过 0.6，`duck` 不超过 0.7。
+- **音乐**：全程使用原人声闪避时的低音量 `volume × duck`，不因说话或停顿改变；只在首尾淡入淡出。`volume` 不超过 0.6，`duck` 不超过 0.7。
 - **真人**：全片只有一个连续的 `<Video>`。全屏→头像用 18 帧平滑缩小，头像→全屏硬切。没有被场景覆盖的空隙保持全屏。指定 `speaker.voiceSrc` 后，视频静音，改用这条独立音轨。
 - 字幕、镜头、音乐、Ken Burns 的实现都在 `src/fx/reelfx.tsx`。三个模板里的这个文件内容相同，改一处要同步到另外两处。
 

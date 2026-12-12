@@ -76,7 +76,7 @@ export type Project = {
   scenes: SceneSpec[];
   paperBreaks?: number[];
   sounds?: { src: string; start: number; volume: number }[];
-  /** Background music bed, auto-ducked under the voice (src/fx/reelfx.tsx MusicSpec). */
+  /** Background music bed at a constant under-voice level (src/fx/reelfx.tsx MusicSpec). */
   music?: MusicSpec;
   cover: { title: string; accent?: string; frameSeconds?: number };
   outputName: string;
@@ -265,7 +265,7 @@ export function validateProject(p: Project): void {
     if (!(p.music.volume === undefined || (p.music.volume >= 0 && p.music.volume <= 0.6)))
       throw new Error("music.volume must be 0–0.6; the voice must stay dominant.");
     if (!(p.music.duck === undefined || (p.music.duck >= 0 && p.music.duck <= 0.7)))
-      throw new Error("music.duck must be 0–0.7 so the bed drops under speech.");
+      throw new Error("music.duck must be 0–0.7 for the low background level.");
   }
   if (p.music) assetPath(p.music.src);
   const cam = p.speaker.camera;

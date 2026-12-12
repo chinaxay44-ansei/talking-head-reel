@@ -354,9 +354,9 @@ export function runsWhere(totalFrames: number, isFull: (frame: number) => boolea
 export type MusicSpec = {
   /** public/ relative audio file (Pixabay Music / Mixkit, licence recorded in sources.json). */
   src: string;
-  /** Level while nobody speaks, 0–1; default 0.22. */
+  /** Base level, 0–1; default 0.22. The audible bed is volume × duck throughout. */
   volume?: number;
-  /** Multiplier while the voice is active; default 0.32 (≈ −10 dB under speech). */
+  /** Constant low-level multiplier; default 0.32 (≈ −10 dB). */
   duck?: number;
   /** Fade in / out seconds; defaults 0.6 / 1.2. */
   fadeIn?: number;
@@ -384,19 +384,11 @@ export function voiceSpans(speech: WordTiming[] | undefined, captions: { startMs
   return merged;
 }
 
-/** Music gain at a frame: ducked under the voice with ~250ms ramps, faded at both ends. */
-export function musicVolume(frame: number, fps: number, totalFrames: number, spans: Span[], m: MusicSpec): number {
+/** Keep the former under-speech gain throughout, with only the configured end fades. */
+export function musicVolume(frame: number, fps: number, totalFrames: number, _spans: Span[], m: MusicSpec): number {
   const base = Math.max(0, Math.min(1, m.volume ?? 0.22));
   const duck = Math.max(0, Math.min(1, m.duck ?? 0.32));
-  const ms = (frame / fps) * 1000;
-  const ramp = 250;
-  let voice = 0;
-  for (const s of spans) {
-    if (ms < s.start - ramp) break;
-    const v = ms < s.start ? 1 - (s.start - ms) / ramp : ms <= s.end ? 1 : 1 - (ms - s.end) / ramp;
-    voice = Math.max(voice, Math.max(0, Math.min(1, v)));
-  }
-  const level = base * (1 - (1 - duck) * voice);
+  const level = base * duck;
   const fin = interpolate(frame, [0, Math.max(1, (m.fadeIn ?? 0.6) * fps)], [0, 1], clamp);
   const fout = interpolate(frame, [totalFrames - Math.max(1, (m.fadeOut ?? 1.2) * fps), totalFrames], [1, 0], clamp);
   return level * fin * fout;
